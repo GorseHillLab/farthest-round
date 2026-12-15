@@ -131,7 +131,7 @@ screen is "What the trail taught you": a short, plain summary of what happened i
    runs per setting to tune balance (target for a sensible bot: roughly one in four runs reaches an exit; a careless bot rarely does).
 2. In parallel once the types exist: **content** (backgrounds, events, landmarks, advice, epitaphs, lessons, store prices) as data files; **screens** (the text-grid renderer, status, store, menus, river, fort,
    landmark and tombstone screens, sprites and pictures, sound off by default); **mini-games** (the two pitches).
-3. Play-testing, balance pass with the bots, accessibility pass (keyboard, contrast, reduced motion), then deploy to Pages and link from the Gorse Hill site.
+3. Play-testing by the maintainer, balance pass with the bots, accessibility pass (keyboard, contrast, reduced motion), then deploy to Pages and link from the Gorse Hill site.
 Content rules: invented companies and people only; no real person, employer, investor or company named; satire aims at situations, never at a group of people.
 
 ## Still open (small; defaults chosen)
