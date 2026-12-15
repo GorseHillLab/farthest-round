@@ -6,7 +6,7 @@ import type { BurnRate, Pace, RoundKind, Weather } from './types';
 
 export const T = {
   // ---- the trail
-  maxWeeks: 150, // past this the company is a zombie
+  maxWeeks: 160, // past this the company is a zombie
   trailLength: 2000,
   weeksPerQuarter: 13,
   weatherEvery: 6, // weeks between weather re-rolls
@@ -89,8 +89,10 @@ export const T = {
   poachCompetitorRaised: 1.6,
   breakupFrom: 62, // friction at which breakup risk starts
   breakupPerPoint: 0.004,
-  visaBase: 0.0012,
-  visaTrait: 5,
+  visaBase: 0.0004,
+  visaTrait: 10,
+  contentMorale: 60, // morale at which a person who has enough perks feels settled
+  contentRiskMult: 0.1, // their chance of being lured away is multiplied by this
   moraleRiskScale: 0.04, // risk x (1 + (50 - morale) x this) for morale under 50
   staffRiskPerHead: 0.0035,
   leaverKeeps: 0.4, // share of a leaver's equity that stays with them
@@ -203,7 +205,7 @@ export const T = {
 
   // ---- score and exits
   ipoMinProduct: 45,
-  ipoMinRevenueWeekly: 25_000,
+  ipoMinRevenueWeekly: 32_000,
   ipoRevenueMultiple: 9, // x annual revenue
   ipoValuationFloor: 1.6, // x last valuation
   acquisitionRevenueMultiple: 5,

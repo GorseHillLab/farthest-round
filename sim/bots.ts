@@ -15,7 +15,7 @@ import {
   avgMorale,
   activePeople,
 } from '../src/engine';
-import type { Action, BackgroundId, BurnRate, GameSetup, GameState, HireKind, PerkId, Pace, RoundKind } from '../src/engine';
+import type { Action, BackgroundId, BurnRate, Effect, EventChoice, GameSetup, GameState, HireKind, PerkId, Pace, RoundKind } from '../src/engine';
 import { mulberry32 } from './util';
 
 export interface Strategy {
@@ -41,6 +41,8 @@ export interface Strategy {
   forts: boolean;
   pivot: boolean;
   takeAcquisition: boolean;
+  /** Crew first: never sell, never winter at the harbour, stay together, never pick an event choice that sells the company. */
+  crewFirst: boolean;
   /** Mean pitch performance (0..1). */
   skill: number;
 }
@@ -65,6 +67,7 @@ const base: Strategy = {
   forts: true,
   pivot: false,
   takeAcquisition: true,
+  crewFirst: false,
   skill: 0.6,
 };
 
@@ -96,6 +99,20 @@ export const STRATEGIES: Strategy[] = [
   { ...base, name: 'hires-early', sensible: false, hireRunway: 20, hireMax: 10 },
   { ...base, name: 'always-pitches', sensible: false, investors: 'always' },
   { ...base, name: 'bootstrapper', sensible: false, investors: 'never', takeAcquisition: false, hireMax: 2, hireRunway: 80 },
+  {
+    ...base,
+    name: 'crew-first',
+    sensible: false,
+    perks: ['health', 'flexible', 'lunch', 'learning', 'offsites'],
+    // Push hard only while spirits are high; ease off the moment they dip.
+    pace: (s) => (avgMorale(s) > 82 ? 'crunch' : 'sustainable'),
+    burn: (s) => (moneyOf(s).runwayWeeks < 20 ? 'lean' : 'normal'),
+    restBelow: 45,
+    hireMax: 6,
+    hireRunway: 50,
+    takeAcquisition: false,
+    crewFirst: true,
+  },
   { ...base, name: 'long-haul', sensible: false, takeAcquisition: false, hireMax: 14, hireRunway: 30 },
 ];
 
@@ -212,15 +229,17 @@ export function playRun(founder: BackgroundId, teamSize: number, seed: number, s
         for (const o of l.fork!) {
           if (o.id === 'pivot' && strat.pivot) pickId = 'pivot';
           if (o.id === 'take-offer' && strat.takeAcquisition) pickId = 'take-offer';
-          if (o.id === 'cross-bridge' && moneyOf(s).netBurnPerWeek <= 0) pickId = 'cross-bridge';
-          if (o.id === 'push-on' && !(l.id === 'acquisition-offer' && strat.takeAcquisition) && !(l.id === 'profitability-bridge' && moneyOf(s).netBurnPerWeek <= 0)) pickId = 'push-on';
+          if (o.id === 'cross-bridge' && !strat.crewFirst && moneyOf(s).netBurnPerWeek <= 0) pickId = 'cross-bridge';
+          if (o.id === 'stay-together' && strat.crewFirst) pickId = 'stay-together';
+          if (o.id === 'push-on' && !(l.id === 'acquisition-offer' && strat.takeAcquisition) && !(l.id === 'profitability-bridge' && !strat.crewFirst && moneyOf(s).netBurnPerWeek <= 0)) pickId = 'push-on';
         }
         apply({ type: 'chooseFork', option: pickId });
         break;
       }
       case 'event': {
         const ev = EVENTS.find((e) => e.id === s.event!.id)!;
-        const ok = ev.choices.map((c, i) => [c, i] as const).filter(([c]) => check(s, c.requires));
+        let ok = ev.choices.map((c, i) => [c, i] as const).filter(([c]) => check(s, c.requires));
+        if (strat.crewFirst && ok.some(([c]) => !losesCrewOrCompany(c))) ok = ok.filter(([c]) => !losesCrewOrCompany(c));
         const idx = strat.name === 'reckless' ? ok[ok.length - 1][1] : ok[Math.floor(rng() * ok.length)][1];
         apply({ type: 'chooseEvent', choice: idx });
         break;
@@ -304,6 +323,12 @@ function decideTrail(s: GameState, strat: Strategy, rng: () => number, queue: Ac
   // low supplies: nothing to do on the trail except push on
   void queue;
   return { type: 'travel' };
+}
+
+/** True if a choice can sell the company or make someone leave (the crew-first bot avoids these). */
+function losesCrewOrCompany(c: EventChoice): boolean {
+  const all: Effect[] = [...(c.effects ?? []), ...(c.gamble ? [...c.gamble.win.effects, ...c.gamble.lose.effects] : [])];
+  return all.some((e) => e.type === 'exit' || e.type === 'departure');
 }
 
 function hiresAllowed(s: GameState, strat: Strategy, runway: number): boolean {

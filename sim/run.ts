@@ -4,7 +4,7 @@
  * scores, how runs end, average weeks and departure reasons. `--check` fails when the balance is off.
  */
 import { BACKGROUNDS } from '../src/content/backgrounds';
-import { isSuccess } from '../src/engine';
+import { isCrewEnding, isSuccess } from '../src/engine';
 import type { ExitKind } from '../src/engine';
 import { playRun, STRATEGIES } from './bots';
 import type { RunOutcome } from './bots';
@@ -56,12 +56,17 @@ function main(): void {
   if (!args.quiet) {
     console.log(`Farthest Round balance: ${all.length} runs (${args.runs} per strategy x background x team size)\n`);
     console.log('Per strategy');
-    console.log('strategy        exit%   score(avg)  weeks  endings');
+    console.log('strategy        exit%   crew%   score(avg)  weeks  endings');
     for (const strat of strategies) {
       const rs = all.filter((r) => r.strategy === strat.name);
       console.log(
-        `${strat.name.padEnd(15)} ${pct(rs.filter((r) => isSuccess(r.exit as ExitKind)).length, rs.length)}  ${String(Math.round(avg(rs.map((r) => r.score)))).padStart(10)}  ${avg(rs.map((r) => r.weeks)).toFixed(0).padStart(5)}  ${tally(rs.map((r) => r.exit))}`,
+        `${strat.name.padEnd(15)} ${pct(rs.filter((r) => isSuccess(r.exit as ExitKind)).length, rs.length)}  ${pct(rs.filter((r) => isCrewEnding(r.exit as ExitKind)).length, rs.length)}  ${String(Math.round(avg(rs.map((r) => r.score)))).padStart(10)}  ${avg(rs.map((r) => r.weeks)).toFixed(0).padStart(5)}  ${tally(rs.map((r) => r.exit))}`,
       );
+    }
+    console.log('\nAverage score by ending (all bots)');
+    for (const kind of ['ipo', 'acquisition', 'ramen-profitable', 'everyone-home', 'zombie', 'shutdown']) {
+      const rs = all.filter((r) => r.exit === kind);
+      console.log(`${kind.padEnd(17)} ${String(rs.length).padStart(5)} runs  ${String(Math.round(avg(rs.map((r) => r.score)))).padStart(10)}`);
     }
     console.log('\nDeparture reasons per strategy');
     for (const strat of strategies) {
@@ -98,7 +103,15 @@ function main(): void {
     }
     const reckless = all.filter((r) => r.strategy === 'reckless');
     if (reckless.length > 0 && rate(reckless) >= 15) fails.push(`reckless: exit rate ${rate(reckless).toFixed(1)}% is not rare (under 15%)`);
-    const unfinished = all.filter((r) => r.exit === 'unfinished').length;
+    const crewBot = all.filter((r) => r.strategy === 'crew-first');
+    if (crewBot.length > 0) {
+      const crewRate = (100 * crewBot.filter((r) => isCrewEnding(r.exit as ExitKind)).length) / crewBot.length;
+      if (crewRate < 4 || crewRate > 50) fails.push(`crew-first: "Everyone comes home" rate ${crewRate.toFixed(1)}% is outside 4-50%`);
+    }
+    const crewScores = all.filter((r) => isCrewEnding(r.exit as ExitKind)).map((r) => r.score);
+    const ipoScores = all.filter((r) => r.exit === 'ipo').map((r) => r.score);
+    if (crewScores.length > 0 && ipoScores.length > 0 && avg(crewScores) * 1.5 > avg(ipoScores)) fails.push('everyone-home scores too close to a great IPO (needs a clear gap)');
+    const unfinished =all.filter((r) => r.exit === 'unfinished').length;
     if (unfinished > 0) fails.push(`${unfinished} runs did not finish`);
     if (fails.length > 0) {
       console.error('\nBALANCE CHECK FAILED');

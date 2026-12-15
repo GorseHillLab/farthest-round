@@ -60,12 +60,14 @@ export function departureRisks(s: GameState, p: Person): Record<Exclude<Departur
   const shortfall = Math.max(0, T.perkNeed - s.perkEffect);
   const moraleFactor = 1 + Math.max(0, 50 - p.morale) * T.moraleRiskScale;
   const isEngineer = p.skills.engineering >= 4;
+  // A crew that is well looked after and in good heart is far less tempted to leave.
+  const content = p.morale >= T.contentMorale && shortfall <= 0 ? T.contentRiskMult : 1;
   let big = T.bigCoBase * moraleFactor * (1 + shortfall * 0.08);
   if (isEngineer) big *= T.bigCoEngineer;
   if (s.weather === 'funding-winter') big *= T.bigCoWinter;
   if (s.weather === 'rough') big *= T.bigCoRough;
   if (p.traits.includes('big-company-alumnus')) big *= T.bigCoAlumnus;
-  big *= mods.poach * modifier(s, 'poach');
+  big *= content * mods.poach * modifier(s, 'poach');
   if (p.traits.includes('loyal')) big *= 0.5;
 
   let poach = T.poachBase * moraleFactor * (1 + shortfall * T.poachShortfall);
@@ -73,7 +75,7 @@ export function departureRisks(s: GameState, p: Person): Record<Exclude<Departur
   if (p.traits.includes('star')) poach *= T.poachStar;
   if (p.traits.includes('restless')) poach *= 1.5;
   if (s.flags.includes('competitor-raised')) poach *= T.poachCompetitorRaised;
-  poach *= mods.poach * modifier(s, 'poach');
+  poach *= content * mods.poach * modifier(s, 'poach');
   if (p.traits.includes('loyal')) poach *= 0.5;
 
   const isCofounder = p.role === 'cofounder';
@@ -122,7 +124,9 @@ function rollStaffAttrition(s: GameState, log: Log): void {
   const m = avgMorale(s);
   const moraleFactor = 1 + Math.max(0, 50 - m) * T.moraleRiskScale;
   const winter = s.weather === 'funding-winter' ? T.bigCoWinter : 1;
-  const p = n * T.staffRiskPerHead * moraleFactor * winter * (1 + Math.max(0, T.perkNeed - s.perkEffect) * 0.1);
+  const shortfall = Math.max(0, T.perkNeed - s.perkEffect);
+  const content = m >= T.contentMorale && shortfall <= 0 ? T.contentRiskMult : 1;
+  const p = n * T.staffRiskPerHead * moraleFactor * winter * content * (1 + shortfall * 0.1);
   if (!chance(s, p)) return;
   const kinds = (Object.keys(s.staff) as HireKind[]).filter((k) => s.staff[k] > 0);
   const kind = pick(s, kinds);

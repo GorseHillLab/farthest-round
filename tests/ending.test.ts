@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { LANDMARKS } from '../src/content/landmarks';
 import { computeScore, everyoneHome, isCrewEnding, isSuccess, newGame, step, T } from '../src/engine';
+import { departureRisks } from '../src/engine/people';
 import type { GameState } from '../src/engine';
+import { playRun, STRATEGIES } from '../sim/bots';
 import { setupOf, trailGame, withState } from './util';
 
 /** A run one step from the far shore, with the whole crew aboard and fair spirits, but a weak company. */
@@ -68,6 +70,16 @@ describe('Everyone comes home', () => {
     expect(total(bigger)).toBeGreaterThan(total(base));
   });
 
+  it('a settled crew (good spirits, enough perks) is far less likely to be lured away', () => {
+    const sum = (s: GameState) => Object.values(departureRisks(s, s.team[1])).reduce((a, b) => a + b, 0);
+    const base = withState(trailGame(3), { perkEffect: T.perkNeed + 1 });
+    const settled = withMorale(base, T.contentMorale + 10);
+    const gloomy = withMorale(base, T.contentMorale - 10);
+    expect(sum(settled)).toBeLessThan(sum(gloomy) * 0.5);
+    const unlooked = withMorale(withState(base, { perkEffect: 0 }), 90);
+    expect(sum(unlooked)).toBeGreaterThan(sum(settled) * 2);
+  });
+
   it('is not the easiest road to a high score: a great IPO beats it by a wide margin', () => {
     const crew = withMorale(nearTheEnd({ cash: 200_000, product: 60, customers: 60 }), 85);
     const crewScore = computeScore(crew, 'everyone-home', 0).total;
@@ -75,5 +87,17 @@ describe('Everyone comes home', () => {
     const ipo = step(great, { type: 'travel' }).state;
     expect(ipo.result?.exit).toBe('ipo');
     expect(ipo.result!.score.total).toBeGreaterThan(crewScore * 2);
+  });
+
+  it('a crew-first bot reaches it in a full run (deterministic seeds)', () => {
+    const strat = STRATEGIES.find((s) => s.name === 'crew-first')!;
+    const outcomes = [];
+    for (let seed = 1; seed <= 150 && !outcomes.some((o) => o.exit === 'everyone-home'); seed++) {
+      outcomes.push(playRun('serial-founder', 5, seed, strat));
+    }
+    const home = outcomes.find((o) => o.exit === 'everyone-home');
+    expect(home).toBeDefined();
+    expect(home!.departures).toEqual([]);
+    expect(home!.cause).toBe('whole-crew-home');
   });
 });
