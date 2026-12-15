@@ -38,6 +38,48 @@ describe('the pixel font', () => {
     }
   });
 
+  it('leaves row 0 empty in every glyph, so a descender on row 7 never touches the next line', () => {
+    for (const ch of FONT_CHARS) {
+      expect(glyph(ch)[0], `${JSON.stringify(ch)} has ink on row 0`).toBe(0);
+      expect(glyphSource(ch)!.length, `${JSON.stringify(ch)} is taller than ${GLYPH_H}`).toBeLessThanOrEqual(GLYPH_H);
+    }
+  });
+
+  it('keeps capitals, digits and ascenders on rows 1 to 6 and lowercase letters on rows 3 to 6, descenders reaching row 7', () => {
+    const lastInk = (ch: string) => Array.from(glyph(ch)).reduce((n, b, r) => (b ? r : n), -1);
+    const firstInk = (ch: string) => Array.from(glyph(ch)).findIndex((b) => b !== 0);
+    for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789bdfhklt') expect(lastInk(ch), ch).toBeLessThanOrEqual(6);
+    for (const ch of 'acemnorsuvwxz') {
+      expect(firstInk(ch), ch).toBeGreaterThanOrEqual(3);
+      expect(lastInk(ch), ch).toBe(6);
+    }
+    for (const ch of 'gjpqy') expect(lastInk(ch), ch).toBe(7);
+  });
+
+  it('draws two stacked lines without the first line\'s descenders touching the second line', () => {
+    const px = new Pixels(SCREEN_W, SCREEN_H);
+    const g = new Gfx(px);
+    g.text(0, 0, 'Roaring', 'white');
+    g.text(0, GLYPH_H, 'Discovery Hut', 'white');
+    const ink = (y: number, x0: number, x1: number) => {
+      for (let x = x0; x < x1; x++) if (px.data[y * SCREEN_W + x] !== 0) return true;
+      return false;
+    };
+    const w = 'Roaring'.length * GLYPH_W;
+    // the descender of the g reaches row 7 of the first line...
+    expect(ink(GLYPH_H - 1, 0, w)).toBe(true);
+    // ...and the second line starts on row 1 of its own cell: row 8 (its row 0) is empty under every letter
+    expect(ink(GLYPH_H, 0, w)).toBe(false);
+    // no pixel of line one is directly above a pixel of line two
+    for (let x = 0; x < w; x++) {
+      for (let y = 0; y < GLYPH_H * 2 - 1; y++) {
+        const a = px.data[y * SCREEN_W + x] !== 0;
+        const b = px.data[(y + 1) * SCREEN_W + x] !== 0;
+        if (y < GLYPH_H && y + 1 >= GLYPH_H) expect(a && b, `ink touches across the lines at x=${x}`).toBe(false);
+      }
+    }
+  });
+
   it('makes forty columns exactly fill the screen', () => {
     expect(40 * GLYPH_W).toBe(SCREEN_W);
   });

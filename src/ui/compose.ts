@@ -66,7 +66,7 @@ export function drawPlate(g: Gfx, box: Box, title: string): void {
   g.rect(x + 2, y + 1, w - 4, 1, 'ice');
   g.rect(x + 1, y + 2, 1, 7, 'deepBlue');
   g.rect(x + w - 2, y + 2, 1, 7, 'deepBlue');
-  g.text(x + 6, y + 2, title, 'white');
+  g.text(x + 6, y + 1, title, 'white'); // capitals on the plate's rows 2 to 7, descenders on its last row
 }
 
 function drawRow(g: Gfx, row: Row, y: number, highlight: number | undefined, limit: number): void {
@@ -75,8 +75,8 @@ function drawRow(g: Gfx, row: Row, y: number, highlight: number | undefined, lim
   const invL = row.item !== undefined && row.item === highlight;
   const invR = row.item2 !== undefined && row.item2 === highlight;
   const split = row.split ?? TEXT_COLS;
-  if (invL) g.rect(TEXT_X - 2, y - 1, row.split ? split * CHAR_W : TEXT_COLS * CHAR_W + 3, LINE_H + 1, 'white');
-  if (invR) g.rect(TEXT_X + split * CHAR_W - 4, y - 1, (TEXT_COLS - split) * CHAR_W + 5, LINE_H + 1, 'white');
+  if (invL) g.rect(TEXT_X - 2, y, row.split ? split * CHAR_W : TEXT_COLS * CHAR_W + 3, LINE_H, 'white');
+  if (invR) g.rect(TEXT_X + split * CHAR_W - 4, y, (TEXT_COLS - split) * CHAR_W + 5, LINE_H, 'white');
   let shown = 0;
   for (const seg of row.segs) {
     for (const ch of seg.t) {
@@ -98,7 +98,7 @@ function drawStatus(g: Gfx, y: number, rows: Row[]): void {
     const ty = y + 4 + i * LINE_H;
     for (const seg of r.segs) {
       const warn = seg.c === 'orange';
-      if (warn) g.rect(TEXT_X + (col + 1) * CHAR_W - 2, ty - 1, (seg.t.length - 1) * CHAR_W + 3, LINE_H + 1, 'black');
+      if (warn) g.rect(TEXT_X + (col + 1) * CHAR_W - 2, ty, (seg.t.length - 1) * CHAR_W + 3, LINE_H, 'black');
       g.text(TEXT_X + col * CHAR_W, ty, seg.t, warn ? 'orange' : 'black');
       col += seg.t.length;
     }
@@ -138,7 +138,7 @@ export function compose(px: Pixels, f: Frame, look: Look = STILL): Geometry {
     drawRow(g, { segs: f.prompt }, py, undefined, Infinity);
     if (f.cursor && look.cursorOn) {
       const len = f.prompt.reduce((n, s) => n + s.t.length, 0);
-      g.rect(TEXT_X + Math.min(len, TEXT_COLS - 1) * CHAR_W, py, CHAR_W - 1, LINE_H - 1, 'white');
+      g.rect(TEXT_X + Math.min(len, TEXT_COLS - 1) * CHAR_W, py + 1, CHAR_W - 1, 6, 'white'); // capital height: rows 1 to 6
     }
   }
   if (geo.status) drawStatus(g, geo.status.y, geo.status.rows);
