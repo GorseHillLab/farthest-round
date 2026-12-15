@@ -37,6 +37,7 @@ export function togglePerk(perks: PerkId[], id: PerkId): PerkId[] {
 export async function perksScreen(g: Game): Promise<void> {
   let chosen = [...g.state.perks];
   let note = '';
+  let last = 0;
   for (;;) {
     const people = headcount(g.state);
     const month = perkMonthlyCost(chosen) * people;
@@ -46,10 +47,13 @@ export async function perksScreen(g: Game): Promise<void> {
       ...PERKS.map((p) => `${chosen.includes(p.id) ? S.perkOn : S.perkOff} ${nameOf(p)} ${money(p.monthlyCostPerPerson)}`),
       S.perksDone,
     ];
-    const i = await g.ui.menu({ title: S.perksTitle, body }, items(labels), { cancel: PERKS.length });
+    // After a toggle the same screen comes back at once, with the highlight on the item just changed (on a phone a full
+    // retype with the highlight back on item 1 looked like the tap had only reloaded the screen).
+    const i = await g.ui.menu({ title: S.perksTitle, body }, items(labels), { cancel: PERKS.length, initial: last, instant: note !== '' });
     if (i === PERKS.length) break;
     chosen = togglePerk(chosen, PERKS[i].id);
-    note = `${namedPlain(PERKS[i])}: ${PERKS[i].text}`;
+    last = i;
+    note = S.perkToggled(namedPlain(PERKS[i]), chosen.includes(PERKS[i].id), PERKS[i].text);
   }
   const changed = chosen.length !== g.state.perks.length || chosen.some((p) => !g.state.perks.includes(p));
   if (!changed) return;

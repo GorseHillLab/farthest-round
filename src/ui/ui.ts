@@ -10,6 +10,8 @@ export interface MenuOptions {
   cancel?: number;
   /** Item highlighted at first. */
   initial?: number;
+  /** Show the page at once, without the typewriter: the same screen drawn again after a change (a toggle list). */
+  instant?: boolean;
 }
 
 export interface AskOptions {

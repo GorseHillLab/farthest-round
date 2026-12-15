@@ -158,6 +158,7 @@ export const TXT = {
     perksDone: 'Done',
     perkOn: 'ON ',
     perkOff: 'off',
+    perkToggled: (name: string, on: boolean, text: string) => `${name} is now ${on ? 'ON' : 'off'}. ${text}`,
     perkMonthly: (c: number) => `$${c} per person per month`,
     costPerMonth: 'Cost per month',
     priceEach: 'Price each',

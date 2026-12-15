@@ -93,6 +93,7 @@ export class CanvasUI implements UI {
       this.controls.set(spec());
     };
     render();
+    if (opts.instant) this.renderer.finishReveal();
     let commit: ReturnType<typeof setTimeout> | undefined;
     for (;;) {
       const cmd = await this.wait((c) => c);
