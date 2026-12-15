@@ -27,6 +27,7 @@ class Bot:
         self.cofounders = cofounders
         self.trace = False
         self.seen: set[str] = set()
+        self.last_title = ''
         self.steps = 0
         self.trail_visits = 0
         self.last_item = ''
@@ -190,6 +191,7 @@ class Bot:
         kind = self.kind()
         text = self.text()
         title = text.split('\n')[0] if text else ''
+        self.last_title = title
         self.shot(f'{title} {kind}')
         if self.trace:
             print(self.steps, kind, repr(text[:90]))
@@ -243,7 +245,7 @@ def main() -> int:
             ctx.add_init_script(f"if (!sessionStorage.getItem('seeded')) {{ localStorage.setItem('farthest-round.save.v1', {json.dumps(json.dumps(data))}); sessionStorage.setItem('seeded', '1'); }}")
         page = ctx.new_page()
         errors: list[str] = []
-        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.on('pageerror', lambda e: errors.append(f'{e} (after step {bot.steps}, screen {bot.last_title})' if 'bot' in locals() else str(e)))
         page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
         page.goto(args.url)
         page.wait_for_selector('#controls[data-kind]', state='attached')
