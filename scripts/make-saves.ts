@@ -4,7 +4,8 @@
  *
  *   npx tsx scripts/make-saves.ts > /tmp/saves.json
  */
-import { newGame, step } from '../src/engine';
+import { LANDMARKS } from '../src/content';
+import { T, newGame, step } from '../src/engine';
 import type { GameSetup, GameState } from '../src/engine';
 import { autoAction, autoPlay, withState } from '../tests/util';
 
@@ -50,5 +51,22 @@ out.event = save(advanceTo((s) => s.phase === 'event'));
 out.departure = save(advanceTo((s) => s.phase === 'departure', start(), 6000));
 const ended = autoPlay(advanceTo((s) => s.traction >= 1900 && s.phase === 'trail'), () => false, 4000).state;
 out.ended = save(ended);
+
+
+// the quiet hero ending: one step from the far shore, nobody has left, spirits are good
+const mains = LANDMARKS.filter((l) => l.at < 2000 && (!l.routes || l.routes.includes('main'))).map((l) => l.id);
+const shore = withState(start(), { traction: 1999, week: 90, visited: mains, contractRevenue: 0, product: 30, cash: 50_000 });
+for (const p of shore.team) p.morale = 72;
+out['crew-ending'] = save(step(shore, { type: 'travel' }).state);
+// a money exit: a strong company plants the flag
+const strong = withState(shore, { contractRevenue: T.ipoMinRevenueWeekly * 2, product: 80, cash: 9e6 });
+out.ipo = save(step(strong, { type: 'travel' }).state);
+// a shutdown: the money runs out one week from the far shore
+const broke = withState(start(), { traction: 600, week: 40, cash: 200, contractRevenue: 0 });
+let lost = broke;
+for (let i = 0; i < 40 && lost.phase !== 'ended'; i++) lost = step(lost, autoAction(lost)).state;
+out.shutdown = save(lost);
+// a voyage just before the Ship Is Crushed, and one in the ice camp
+out.crushed = save(advanceTo((s) => s.phase === 'landmark' && s.stop?.landmarkId === 'ship-crushed', start(), 6000));
 
 console.log(JSON.stringify(out));
