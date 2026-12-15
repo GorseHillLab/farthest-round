@@ -491,6 +491,18 @@ export interface GameResult {
   score: ScoreBreakdown;
 }
 
+/** Totals kept over the run (whole dollars and weeks). */
+export interface RunStats {
+  /** Weeks of travel or activity at a crunch or death-march pace. */
+  crunchWeeks: number;
+  /** The part of those at the death-march pace. */
+  deathMarchWeeks: number;
+  /** Dollars spent on perks. */
+  perkSpend: number;
+  /** Net cash burned: the sum of each week's costs minus revenue, when positive. */
+  burned: number;
+}
+
 export interface GameState {
   version: 1;
   seed: number;
@@ -560,6 +572,8 @@ export interface GameState {
   departures: DepartureRecord[];
   /** Weeks of rest taken. */
   rested: number;
+  /** Running totals the end-of-run lessons draw on. */
+  stats: RunStats;
   result: GameResult | null;
 }
 

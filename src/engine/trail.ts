@@ -77,6 +77,12 @@ export function tickWeek(s: GameState, mode: TickMode, log: Log): void {
 
   // money
   s.cash += revenue - costs.total;
+  s.stats.burned += Math.max(0, costs.total - revenue);
+  s.stats.perkSpend += costs.perks;
+  if ((mode === 'travel' || mode === 'activity') && s.pace !== 'sustainable') {
+    s.stats.crunchWeeks += 1;
+    if (s.pace === 'death-march') s.stats.deathMarchWeeks += 1;
+  }
   s.supplies.cloud = Math.max(0, s.supplies.cloud - costs.serversCovered);
   s.supplies.equipment = Math.max(0, s.supplies.equipment - T.equipmentDecay);
   if (s.techDebt > 0 && s.supplies.repair > 0) {

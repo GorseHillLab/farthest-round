@@ -6,3 +6,4 @@ export * from './events';
 export * from './advice';
 export * from './epitaphs';
 export * from './display';
+export * from './lessons';

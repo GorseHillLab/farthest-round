@@ -4,6 +4,7 @@ import { computeScore, everyoneHome, isCrewEnding, isSuccess, newGame, step, T }
 import { departureRisks } from '../src/engine/people';
 import type { GameState } from '../src/engine';
 import { playRun, STRATEGIES } from '../sim/bots';
+import type { RunOutcome } from '../sim/bots';
 import { setupOf, trailGame, withState } from './util';
 
 /** A run one step from the far shore, with the whole crew aboard and fair spirits, but a weak company. */
@@ -91,7 +92,7 @@ describe('Everyone comes home', () => {
 
   it('a crew-first bot reaches it in a full run (deterministic seeds)', () => {
     const strat = STRATEGIES.find((s) => s.name === 'crew-first')!;
-    const outcomes = [];
+    const outcomes: RunOutcome[] = [];
     for (let seed = 1; seed <= 150 && !outcomes.some((o) => o.exit === 'everyone-home'); seed++) {
       outcomes.push(playRun('serial-founder', 5, seed, strat));
     }

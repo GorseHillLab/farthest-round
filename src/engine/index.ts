@@ -43,5 +43,7 @@ export {
 export { riverOptions, fortOptions, tractionGain } from './trail';
 export { itemPrice } from './supplies';
 export { computeScore, everyoneHome, exitValue, isCrewEnding, isSuccess } from './exits';
+export { runFacts } from './facts';
+export type { RunFacts, FactKey } from './facts';
 export { investorQuality, enterpriseQuality, roundTerms } from './funding';
 export { eligibleEvents, eventById } from './effects';

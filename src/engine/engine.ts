@@ -123,6 +123,7 @@ export function newGame(setup: GameSetup, seed: number): GameState {
     offer: null,
     departures: [],
     rested: 0,
+    stats: { crunchWeeks: 0, deathMarchWeeks: 0, perkSpend: 0, burned: 0 },
     result: null,
   };
 }
@@ -269,5 +270,8 @@ export function serialize(state: GameState): string {
 
 /** Restore a saved state. */
 export function deserialize(text: string): GameState {
-  return JSON.parse(text) as GameState;
+  const s = JSON.parse(text) as GameState;
+  // Saves from before the lesson totals existed get empty ones.
+  s.stats ??= { crunchWeeks: 0, deathMarchWeeks: 0, perkSpend: 0, burned: 0 };
+  return s;
 }
