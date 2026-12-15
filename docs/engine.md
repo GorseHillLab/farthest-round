@@ -49,4 +49,4 @@ Internal ids stay (`crunch`, `funding-winter`, `lean`, `big-company`). The scree
 `forceEvent` queues an event on arrival. An event only a landmark may fire (`ship-crushed`) has the condition `{ flag: 'forced-only', set: true }`, which never holds at random. Extra events live in `events-setbacks.ts`, `events-windfalls.ts` and `events-dilemmas.ts` and are joined in `events.ts`.
 
 ## Tuning
-Every number that sets the feel is in `src/engine/tuning.ts`. After changing numbers, run `npm run sim -- --check` and update `docs/balance.md`.
+Every number that sets the feel is in `src/engine/tuning.ts`. After changing numbers, run `npm run sim -- --check` (it judges every target per team size) and update `docs/balance.md`. Pace is `tractionGain` in `trail.ts`: base x pace x skill coverage x headcount x product x debt x morale x weather x a drag with distance x a lone-founder bonus (until the first hire) x word of mouth (customers). Costs grow with distance (`costGrowthScale`), and nobody is lured away before `departureGraceWeeks`.

@@ -1,85 +1,188 @@
 # Balance notes
 
 Produced by the bot simulator (`npm run sim`). The runs are deterministic: the same seeds give the same table.
-`npm run sim -- --check` fails if a sensible bot's money-exit rate is outside 15 to 40 percent, if any background's rate (sensible bots) is under 5 or over 60 percent, if the reckless bot's rate is not rare (under 15 percent), if the crew-first bot reaches "Everyone comes home" in under 4 or over 50 percent of its runs, if the crew ending averages more than two-thirds of a great IPO's score, or if a run does not finish.
+`npm run sim -- --check` (about 35 seconds) plays 7 runs per strategy x background x team size and fails when any target below is missed. **Every target is judged per team size (1 to 5 founders), never pooled**: a pooled check hid a solo founder who almost never finished and a team of two who rarely did.
 
-- **Bots:** careful and balanced are the "sensible" bots that the check judges. The others are probes: reckless (death march, lavish, no perks), perk-heavy (all eight perks), perk-free (none), hires-early, always-pitches, bootstrapper (never raises money; the route to ramen-profitable), long-haul (never takes the acquisition: the route to the IPO), and **crew-first** (keeps spirits up with five perks, crunches only while morale is very high, always counter-offers, never sells, never winters at the harbour, stays together at the Boat Journey and avoids event choices that sell the company or make someone leave: the route to "Everyone comes home").
+## The targets (enforced by `--check`)
+| Target | Solo | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Median furthest point (of 2000), sensible bots | 500+ | 500+ | 800+ | 800+ | 800+ |
+| 90th percentile furthest point | 1280 (the Rescue) or beyond, at every size | | | | |
+| Week of the first stop (median) | 6 to 10 | 5 to 9 | 4 to 7 | 4 to 7 | 4 to 7 |
+| Money-exit rate (bots that sell) | 5 to 12% | 12 to 25% | 25 to 40% | 30 to 45% | 30 to 45% |
+| Runs ending before week 20 (sensible bots) | under 5% at every size | | | | |
+| "Everyone comes home", crew-first bot | n/a | n/a | 3%+ | 3%+ | 3%+ |
+
+Also checked: no background's exit rate under 5% or over 60% (all sizes pooled); the reckless bot's money exits under 15% and at least half of its runs ending before week 20 (it still loses early); the crew ending scoring clearly below a great IPO; the median sensible run lasting 60 to 105 weeks; at most 4 engine actions (menu choices) a week on average; no unfinished runs.
+
+- **Bots:** the six sensible bots are careful, balanced, perk-heavy, hires-early, always-pitches and **crew-first**. The others are probes: reckless (death march, lavish, no perks), perk-free (none), bootstrapper (never raises money), long-haul (never takes the acquisition: the route to the IPO). Crew-first keeps spirits up with five perks, crunches only while morale is very high, always counter-offers, never sells, never winters at the harbour and stays together at the Boat Journey; it never takes a money exit, so the exit-rate check uses the other five and the crew check uses crew-first.
 - **Exit** counts IPO, acquisition and ramen-profitable (the money exits). **crew%** counts "Everyone comes home", a happy ending but not a money exit. Zombie and shutdown are neither.
-- **Runs:** 8 per strategy x background x team size (1 to 5 founders), seed 1 (`--seed N` for other ranges). Cofounder backgrounds are picked to fill the skill grid.
-- **What the table says:** careful, balanced and always-pitches land between 26 and 32 percent money exits; reckless never gets one; the poorer backgrounds and the solo founder have a harder start but a real chance, and they score more per exit (the multiplier); bigger founding teams do better (more coverage and savings, more burn); perk-free loses people (big-company and poaching departures several times higher) and perk-heavy burns cash. "Everyone comes home" is reachable for a team that looks after its people (about one run in twenty-five for the crew-first bot, which gives up every money exit), averages about a third of a great IPO's score and less than an ordinary acquisition: it never needs luck with a valuation, but it needs nobody to leave in well over a hundred weeks.
-- **Known quirks:** almost all acquisitions now come from the Tow Offer fork (the acqui-hire event rarely fires before it). IPOs are rare (about one run in two hundred): only strong, long runs make it. The bots do not use every option (they never negotiate and use few fort options), so a human can do better than the bots. The serial founder sits at the top of the allowed band (60.0 percent).
+- **Runs:** `--runs N` per strategy x background x team size (default 7, so 42 sensible runs per background and size), seed 1 (`--seed N` for other ranges). Cofounder backgrounds are picked to fill the skill grid.
+- **Tools** (all in `sim/`): `run.ts` is the check and the tables; `diag.ts` lists end causes and a pitch table; `trace.ts` prints one run week by week; `sweep.ts` compares tuning variants in one go; `TUNE=baseTraction=12,roundHardness.preseed=-0.3 npm run sim` tries a number without editing the file.
 
-## What changed in the content pass
-- **New ending, "Everyone comes home"** (`exit: 'everyone-home'`): at the far shore, if the company is not strong enough to plant the flag (IPO), nobody who sailed has left (no departure of any kind; a counter-offer that works counts as staying), at least two people are aboard and average morale is at least 45 ("fair"). Score: 40,000 per person aboard, 3,000 x average morale, 1,500 per week the team stayed together, plus product, customers and cash, with no valuation term, then the background multiplier. Knobs in `tuning.ts`: `crewMinPeople`, `crewMinMorale`, `crewSurvivorPoints`, `crewMoralePoints`, `crewWeekPoints`.
-- **Settled crews stay:** a person with morale at least 60, on a team whose perks meet the need, is ten times less likely to be lured away by a big company or a rival (`contentMorale`, `contentRiskMult`; abstract staff get the same). Visa and personal departures are rarer (`visaBase`). This is what makes the crew ending reachable, and it rewards "morale first".
-- **A longer voyage:** four new stops (the Ship Is Crushed, Ice Camp, the Boat Journey fork, the Rescue), and the pivot route now rejoins the main route after the pack, so it reaches the end (before, the pivot route had no way to finish). `maxWeeks` is 160 (was 150) and the IPO needs 32,000 a week of revenue (was 25,000), so that weak and strong companies alike reach the end, which is where the crew ending lives.
-- **57 more events** (setbacks, windfalls, dilemmas) are in the pool. They are close to neutral on average and the table above includes them.
-
-Final table (default `npm run sim -- --check`):
+## Why runs ended so early (before this pass)
+The bots' median voyage reached only about 160 of 2000 points. Sensible bots, by team size, before the change (same tool, same seeds; in "how sensible runs end" the first number is the count, then the median week the runs of that cause ended and the median furthest point):
 
 ```
-Farthest Round balance: 5600 runs (8 per strategy x background x team size)
+Per team size (sensible bots: careful, balanced, perk-heavy, hires-early, always-pitches, crew-first)
+founders  runs  exit%*  crew%**  furthest(med/p90)  first stop(wk)  ended<wk20  weeks(med)  choices/wk
+    1      588   0.6%    0.0%        167 /  652          16        0.2%          54      1.71
+    2      588   3.9%    0.0%        590 / 1221          10        7.3%         110      1.95
+    3      588  29.6%    1.0%        885 / 1320           7       13.3%         111      1.98
+    4      588  43.1%    6.1%       1099 / 1334           6       25.2%         108      2.06
+    5      588  46.3%   16.3%       1280 / 1448           5       30.1%         100      2.13
+  * money exits among the five bots that sell; ** "Everyone comes home" among the crew-first bot.
 
+How sensible runs end, by team size (count, median week, median furthest point)
+1 founder   shutdown/out-of-cash 346 (wk 37, 102); zombie/out-of-time 239 (wk 160, 551); acquisition/event-sale 3 (wk 54, 160)
+2 founders  shutdown/out-of-cash 279 (wk 27, 118); zombie/out-of-time 234 (wk 160, 1100); shutdown/no-team 56 (wk 17, 70); acquisition/offer-accepted 18 (wk 150, 1320); acquisition/event-sale 1 (wk 64, 260)
+3 founders  shutdown/out-of-cash 322 (wk 23, 134); acquisition/offer-accepted 145 (wk 141, 1320); zombie/out-of-time 115 (wk 160, 1262); shutdown/no-team 5 (wk 73, 590); everyone-home/whole-crew-home 1 (wk 151, 2000)
+4 founders  shutdown/out-of-cash 301 (wk 20, 137); acquisition/offer-accepted 209 (wk 128, 1320); zombie/out-of-time 63 (wk 160, 1513); everyone-home/whole-crew-home 6 (wk 158, 2000); acquisition/end-of-trail-sale 5 (wk 154, 2000); acquisition/event-sale 2 (wk 47, 392); shutdown/no-team 1 (wk 15, 78); ipo/ipo-bell 1 (wk 150, 2000)
+5 founders  shutdown/out-of-cash 304 (wk 18, 140); acquisition/offer-accepted 226 (wk 119, 1320); zombie/out-of-time 27 (wk 160, 1802); everyone-home/whole-crew-home 16 (wk 146, 2000); acquisition/end-of-trail-sale 11 (wk 155, 2000); ipo/ipo-bell 3 (wk 137, 2000); acquisition/event-sale 1 (wk 92, 1027)
+```
+
+What the table says:
+1. **Out of cash, early, at every size.** Between 45 and 60 percent of runs at every size shut down for lack of money, most of them before week 40 and before the first real round. Pre-seed needed 80 points (a solo founder got there in week 13 to 18) and then a pitch a bot or a first-time player seldom wins; with no round there is no bridge, so the first failed pitches ended the run.
+2. **The pace.** A solo founder gained about 2.5 points a week and a team of three about 5.5, with no growth: the weekly gain was nearly constant for the whole voyage, so 2000 points was out of reach in the 160-week clock. "Zombie by time" was 40 percent of solo and two-founder runs, and a zombie's furthest point was only 550 to 1100.
+3. **A cofounder leaving ended the run for two founders** ("no team", 10 percent of two-founder runs, median week 17): a lure from a big company in the first weeks closed the company.
+4. **Acquisitions came only from the Tow Offer** (the bots take it when they get there, at 1320), so the exit rate was the chance of getting that far: 0.6 percent solo, 3.9 percent for two, 30 percent for three. The acqui-hire event rarely fires (0 to 3 runs per size), and a declined forced bridge is not a cause (the bots accept it).
+
+## What changed, and why
+All the numbers are in `src/engine/tuning.ts` (new ones marked); the rules keep their meaning.
+- **Pace.** `baseTraction` 5 to 14, and a lower weight on headcount (`headcountExponent` 0.45 to 0.05) so a team is faster because it covers more skills, not because it has more people. The first stop now comes in week 8 for a solo founder and week 6 for a team, not week 16 and 7.
+- **Slower with no product, faster as you grow.** `productFloor` 0.55 to 0.3 and `productSpan` 0.75 to 1 (a company with no product moves slowly) and **word of mouth** (new: `wordOfMouthScale`, `wordOfMouthCap`): traction is multiplied by 1 + customers/500, at most 400 customers counting. A company that has found its market speeds up, which is what lets a strong run reach the end of the trail.
+- **A gentle drag with distance** (new, `tractionDragScale` 9000): each point costs a little more the farther south you are.
+- **A lone founder moves faster** (new, `soloTractionMult` 1.3): no meetings to hold. It ends with the first hire. Without it a solo founder reached the Rescue in under 1 percent of runs.
+- **Costs grow with distance** (new, `costGrowthScale` 500): salaries, rent and overhead grow by 1 + traction/500 (the supply line lengthens), and `overheadPerPerson` 250 to 500. This moves the cash test from the first weeks to the middle of the voyage (the Pre-seed Ice to the Pack at 1050), where a player can learn from it.
+- **Funding a first-time player can win.** Pre-seed needs 60 points (was 80) and a lower threshold (`roundHardness.preseed` -0.12 to -0.3); Series A threshold 0.18 to 0.10. The two big weights of the pitch quality are knobs now (`pitchPerformanceWeight` 0.4, `pitchSkillWeight` 0.16, unchanged).
+- **A grace period** (new, `departureGraceWeeks` 20): nobody is lured away by a big company or a rival in the first 20 weeks. Friction, burnout and visa departures still happen. This keeps a two-founder team from closing in week 17.
+- **The clock** `maxWeeks` 160 to 130: the pooled median run is now about 95 weeks, and a solo run that survives rarely goes past 130.
+- **IPO** `ipoRevenueMultiple` 9 to 14, so that a great IPO still scores clearly above an ordinary acquisition and the crew ending.
+- Not changed: the river crossings, the events, the perks, the crew ending's conditions, the saves (no state field was added, so old saves load as before).
+
+## Before and after, by team size (sensible bots)
+Before:
+```
+Per team size (sensible bots: careful, balanced, perk-heavy, hires-early, always-pitches, crew-first)
+founders  runs  exit%*  crew%**  furthest(med/p90)  first stop(wk)  ended<wk20  weeks(med)  choices/wk
+    1      588   0.6%    0.0%        167 /  652          16        0.2%          54      1.71
+    2      588   3.9%    0.0%        590 / 1221          10        7.3%         110      1.95
+    3      588  29.6%    1.0%        885 / 1320           7       13.3%         111      1.98
+    4      588  43.1%    6.1%       1099 / 1334           6       25.2%         108      2.06
+    5      588  46.3%   16.3%       1280 / 1448           5       30.1%         100      2.13
+  * money exits among the five bots that sell; ** "Everyone comes home" among the crew-first bot.
+```
+After:
+```
+Per team size (sensible bots: careful, balanced, perk-heavy, hires-early, always-pitches, crew-first)
+founders  runs  exit%*  crew%**  furthest(med/p90)  first stop(wk)  ended<wk20  weeks(med)  choices/wk
+    1      588   7.3%    0.0%        995 / 1280           8        0.7%         128      1.94
+    2      588  22.0%    1.0%        960 / 1320           7        1.5%          98      2.03
+    3      588  38.2%    6.1%       1050 / 1326           6        2.4%          91      2.11
+    4      588  40.4%   22.4%       1050 / 1327           6        1.2%          83      2.14
+    5      588  36.7%   21.4%        974 / 1329           6        2.6%          76      2.13
+  * money exits among the five bots that sell; ** "Everyone comes home" among the crew-first bot.
+```
+How sensible runs end now:
+```
+How sensible runs end, by team size (count, median week, median furthest point)
+1 founder   shutdown/out-of-cash 278 (wk 105, 795); zombie/out-of-time 274 (wk 130, 1104); acquisition/offer-accepted 29 (wk 124, 1320); acquisition/event-sale 7 (wk 80, 638)
+2 founders  shutdown/out-of-cash 298 (wk 88, 784); acquisition/offer-accepted 102 (wk 119, 1320); zombie/out-of-time 101 (wk 130, 1258); shutdown/no-team 80 (wk 71, 590); acquisition/event-sale 6 (wk 91, 822); everyone-home/whole-crew-home 1 (wk 128, 2000)
+3 founders  shutdown/out-of-cash 361 (wk 76, 793); acquisition/offer-accepted 178 (wk 103, 1320); zombie/out-of-time 24 (wk 130, 1816); acquisition/event-sale 9 (wk 67, 533); everyone-home/whole-crew-home 6 (wk 119, 2000); shutdown/no-team 5 (wk 64, 590); acquisition/end-of-trail-sale 4 (wk 120, 2000); ipo/ipo-bell 1 (wk 110, 2000)
+4 founders  shutdown/out-of-cash 344 (wk 64, 660); acquisition/offer-accepted 190 (wk 98, 1320); everyone-home/whole-crew-home 22 (wk 121, 2000); zombie/out-of-time 15 (wk 130, 1893); acquisition/event-sale 8 (wk 66, 800); acquisition/end-of-trail-sale 5 (wk 124, 2000); ipo/ipo-bell 4 (wk 116, 2012)
+5 founders  shutdown/out-of-cash 369 (wk 55, 542); acquisition/offer-accepted 179 (wk 93, 1320); everyone-home/whole-crew-home 21 (wk 120, 2000); acquisition/end-of-trail-sale 7 (wk 123, 2000); ipo/ipo-bell 6 (wk 119, 2000); zombie/out-of-time 5 (wk 130, 1827); acquisition/event-sale 1 (wk 41, 450)
+```
+
+## Real-time pacing
+- A full run now lasts a median of 128 weeks for a solo founder (many reach the clock), 98 for two, 91 for three, 83 for four and 76 for five; pooled over all sizes about 95 weeks. A company that sells at the Tow Offer does so in week 93 to 124.
+- The weekly loop: the bots make **2.0 to 2.1 engine actions a week** on average (the weekly menu choice, plus an event or a departure about every other week, plus stops). A casual player who only travels and answers events stays well under the budget of four.
+
+## Final table (`npm run sim -- --check`)
+```
 Per strategy
 strategy        exit%   crew%   score(avg)  weeks  endings
-careful          32.1%    0.0%     2251275     95  shutdown:249 acquisition:180 zombie:131
-balanced         27.1%    0.0%     2169135     87  shutdown:298 acquisition:152 zombie:110
-reckless          0.0%    0.0%       46379     11  shutdown:560
-perk-heavy       23.4%    0.0%     1739999     74  shutdown:337 acquisition:131 zombie:92
-perk-free         8.0%    0.0%      798951     93  shutdown:305 zombie:210 acquisition:45
-hires-early      18.6%    0.0%     1602009     77  shutdown:394 acquisition:104 zombie:62
-always-pitches   26.3%    0.0%     2371985     86  shutdown:287 acquisition:147 zombie:126
-bootstrapper      5.4%    0.0%      317244     61  shutdown:417 zombie:113 ramen-profitable:29 acquisition:1
-crew-first        3.9%    4.1%     1181006     97  shutdown:288 zombie:227 everyone-home:23 acquisition:20 ipo:2
-long-haul         6.6%    0.9%     1300917     84  shutdown:394 zombie:124 ipo:27 acquisition:10 everyone-home:5
+careful          36.9%    0.0%     4559618    100  shutdown:199 acquisition:181 zombie:110
+balanced         26.7%    0.0%     3646823     87  shutdown:305 acquisition:131 zombie:54
+reckless          0.0%    0.0%       39924     11  shutdown:490
+perk-heavy       31.6%    0.0%     3777325     86  shutdown:281 acquisition:155 zombie:54
+perk-free        16.1%    0.0%     2299592     93  shutdown:306 zombie:105 acquisition:79
+hires-early      14.5%    0.0%     2408622     79  shutdown:409 acquisition:71 zombie:10
+always-pitches   34.9%    0.0%     4343833     91  shutdown:257 acquisition:171 zombie:62
+bootstrapper      0.2%    0.0%       84334     37  shutdown:474 zombie:15 acquisition:1
+crew-first        5.5%   10.2%     2363568    100  shutdown:284 zombie:129 everyone-home:50 acquisition:16 ipo:11
+long-haul         6.9%    1.0%     1292349     83  shutdown:406 zombie:45 acquisition:18 ipo:16 everyone-home:5
+
+Per team size (sensible bots: careful, balanced, perk-heavy, hires-early, always-pitches, crew-first)
+founders  runs  exit%*  crew%**  furthest(med/p90)  first stop(wk)  ended<wk20  weeks(med)  choices/wk
+    1      588   7.3%    0.0%        995 / 1280           8        0.7%         128      1.94
+    2      588  22.0%    1.0%        960 / 1320           7        1.5%          98      2.03
+    3      588  38.2%    6.1%       1050 / 1326           6        2.4%          91      2.11
+    4      588  40.4%   22.4%       1050 / 1327           6        1.2%          83      2.14
+    5      588  36.7%   21.4%        974 / 1329           6        2.6%          76      2.13
+  * money exits among the five bots that sell; ** "Everyone comes home" among the crew-first bot.
+
+How sensible runs end, by team size (count, median week, median furthest point)
+1 founder   shutdown/out-of-cash 278 (wk 105, 795); zombie/out-of-time 274 (wk 130, 1104); acquisition/offer-accepted 29 (wk 124, 1320); acquisition/event-sale 7 (wk 80, 638)
+2 founders  shutdown/out-of-cash 298 (wk 88, 784); acquisition/offer-accepted 102 (wk 119, 1320); zombie/out-of-time 101 (wk 130, 1258); shutdown/no-team 80 (wk 71, 590); acquisition/event-sale 6 (wk 91, 822); everyone-home/whole-crew-home 1 (wk 128, 2000)
+3 founders  shutdown/out-of-cash 361 (wk 76, 793); acquisition/offer-accepted 178 (wk 103, 1320); zombie/out-of-time 24 (wk 130, 1816); acquisition/event-sale 9 (wk 67, 533); everyone-home/whole-crew-home 6 (wk 119, 2000); shutdown/no-team 5 (wk 64, 590); acquisition/end-of-trail-sale 4 (wk 120, 2000); ipo/ipo-bell 1 (wk 110, 2000)
+4 founders  shutdown/out-of-cash 344 (wk 64, 660); acquisition/offer-accepted 190 (wk 98, 1320); everyone-home/whole-crew-home 22 (wk 121, 2000); zombie/out-of-time 15 (wk 130, 1893); acquisition/event-sale 8 (wk 66, 800); acquisition/end-of-trail-sale 5 (wk 124, 2000); ipo/ipo-bell 4 (wk 116, 2012)
+5 founders  shutdown/out-of-cash 369 (wk 55, 542); acquisition/offer-accepted 179 (wk 93, 1320); everyone-home/whole-crew-home 21 (wk 120, 2000); acquisition/end-of-trail-sale 7 (wk 123, 2000); ipo/ipo-bell 6 (wk 119, 2000); zombie/out-of-time 5 (wk 130, 1827); acquisition/event-sale 1 (wk 41, 450)
 
 Average score by ending (all bots)
-ipo                  29 runs    15144599
-acquisition         790 runs     6952778
-ramen-profitable     29 runs     1994258
-everyone-home        28 runs     5280136
-zombie             1195 runs     1116520
-shutdown           3529 runs       69248
+ipo                  27 runs    15000962
+acquisition         823 runs    11937707
+ramen-profitable      0 runs           0
+everyone-home        55 runs     8408377
+zombie              584 runs     1993293
+shutdown           3411 runs       88986
 
-Departure reasons per strategy
-careful         big-company:107 founder-breakup:47 poached:41 visa-personal:38
-balanced        big-company:107 poached:67 founder-breakup:52 visa-personal:27 burnout:4
-reckless        burnout:518 big-company:148 poached:131 visa-personal:6
-perk-heavy      big-company:53 founder-breakup:50 visa-personal:34 poached:24
-perk-free       big-company:365 poached:332 founder-breakup:52 visa-personal:42 burnout:5
-hires-early     big-company:87 founder-breakup:50 poached:45 visa-personal:32 burnout:1
-always-pitches  big-company:108 founder-breakup:60 visa-personal:43 poached:41
-bootstrapper    big-company:80 poached:52 visa-personal:27 founder-breakup:16
-crew-first      big-company:54 visa-personal:47 poached:33 burnout:1
-long-haul       big-company:109 poached:69 founder-breakup:45 visa-personal:41 burnout:1
+Per background (sensible bots, all sizes)
+background                          mult  exit%*  crew%   score(avg)  weeks  furthest(med)
+Venture capitalist's kid             x1.0   50.9%    2.4%     4301785    104      1320
+Serial founder (one exit)            x1.2   58.9%    4.8%     6822990    101      1320
+Ex-Big Tech engineer                 x1.3   36.6%    2.4%     2378086     90      1110
+Consultant (ex-big firm)             x1.4   37.1%    1.4%     4365720    100      1165
+MBA from a famous school             x1.5   47.4%    2.4%     6130054    102      1276
+Domain expert (nurse, farmer, forest x1.8   21.7%    0.5%     2613266     88       808
+Academic researcher (PhD)            x1.8   14.3%    0.0%     1720145     81       685
+Sales leader turned founder          x1.8   27.4%    0.5%     3547748     92       964
+Product designer                     x2.0   21.1%    1.4%     2540771     84       921
+Bootcamp graduate                    x2.2   15.4%    1.0%     1654382     83       750
+Startup employee #5                  x2.0   14.9%    1.4%     2389709     84       776
+Veteran                              x1.8    9.7%    1.0%     1030304     81       736
+Immigrant founder                    x2.1   18.9%    2.9%     3044798     87       980
+College dropout, no money            x3.0   30.9%    1.9%     6693085     92       986
 
-Per background (sensible bots)
-background                          mult  exit%   score(avg)  weeks
-Venture capitalist's kid             x1.0   52.5%     2822409    142
-Serial founder (one exit)            x1.2   60.0%     4583942    135
-Ex-Big Tech engineer                 x1.3   42.5%     1759638    125
-Consultant (ex-big firm)             x1.4   47.5%     4428684    137
-MBA from a famous school             x1.5   50.0%     4658203    130
-Domain expert (nurse, farmer, forest x1.8   21.3%     1368827     80
-Academic researcher (PhD)            x1.8   11.3%      833103     64
-Sales leader turned founder          x1.8   25.0%     1544320     80
-Product designer                     x2.0   22.5%     1672924     87
-Bootcamp graduate                    x2.2   20.0%     1403156     67
-Startup employee #5                  x2.0    8.8%      437852     53
-Veteran                              x1.8   13.8%      485617     54
-Immigrant founder                    x2.1   17.5%     2277905     58
-College dropout, no money            x3.0   22.5%     2666295     64
+Exit rate by background and team size (sellers)
+background                               1f     2f     3f     4f     5f
+Venture capitalist's kid               0.0%  37.1%  80.0%  80.0%  57.1%
+Serial founder (one exit)             45.7%  51.4%  62.9%  68.6%  65.7%
+Ex-Big Tech engineer                  17.1%  57.1%  34.3%  45.7%  28.6%
+Consultant (ex-big firm)               0.0%  22.9%  54.3%  57.1%  51.4%
+MBA from a famous school               5.7%  37.1%  48.6%  77.1%  68.6%
+Domain expert (nurse, farmer, forest   0.0%   8.6%  40.0%  20.0%  40.0%
+Academic researcher (PhD)              0.0%  22.9%  11.4%  14.3%  22.9%
+Sales leader turned founder            2.9%   5.7%  45.7%  42.9%  40.0%
+Product designer                       5.7%  25.7%  25.7%  28.6%  20.0%
+Bootcamp graduate                      2.9%   2.9%  20.0%  22.9%  28.6%
+Startup employee #5                    5.7%  11.4%  14.3%  17.1%  25.7%
+Veteran                                2.9%   0.0%  11.4%  25.7%   8.6%
+Immigrant founder                     11.4%   8.6%  40.0%  22.9%  11.4%
+College dropout, no money              2.9%  17.1%  45.7%  42.9%  45.7%
 
-Per team size (sensible bots)
-1 founder    exit   0.0%
-2 founders   exit   3.1%
-3 founders   exit  36.6%
-4 founders   exit  51.3%
-5 founders   exit  57.1%
-
-How sensible runs end: shutdown/out-of-cash:523 acquisition/offer-accepted:327 zombie/out-of-time:241 shutdown/no-team:24 acquisition/event-sale:5
-
-Balance check passed.
+Reckless bot: 99% of runs end before week 20, 0.0% money exits.
 ```
+
+## Known quirks
+- Almost all acquisitions come from the Tow Offer fork (at 1320); the acqui-hire event fires in under 2 percent of runs. The money-exit rate is therefore mostly "reached the Tow Offer and the bot took it".
+- The pack at about 1000 points is the main wall: bots that fail the seed and Series A pitches run out of money there (about 55 percent of runs). The bots do not use every option (they never negotiate, use few fort options, and pitch at 0.6 plus noise), so a human can do better.
+- The serial founder and the venture capitalist's kid sit at the top of the allowed band; the researcher and the veteran at the bottom.
+- "Everyone comes home" is reached by about a fifth of crew-first runs with four or five founders and by 6 percent with three. It gives up every money exit, averages about half a great IPO's score and less than an ordinary acquisition, and needs nobody to leave in well over a hundred weeks.
+
+## Earlier changes (content pass)
+- **New ending, "Everyone comes home"** (`exit: 'everyone-home'`): at the far shore, if the company is not strong enough to plant the flag (IPO), nobody who sailed has left (no departure of any kind; a counter-offer that works counts as staying), at least two people are aboard and average morale is at least 45 ("fair"). Score: 40,000 per person aboard, 3,000 x average morale, 1,500 per week the team stayed together, plus product, customers and cash, with no valuation term, then the background multiplier. Knobs in `tuning.ts`: `crewMinPeople`, `crewMinMorale`, `crewSurvivorPoints`, `crewMoralePoints`, `crewWeekPoints`.
+- **Settled crews stay:** a person with morale at least 60, on a team whose perks meet the need, is ten times less likely to be lured away by a big company or a rival (`contentMorale`, `contentRiskMult`). Visa and personal departures are rarer (`visaBase`).
+- **A longer voyage:** four stops (the Ship Is Crushed, Ice Camp, the Boat Journey fork, the Rescue) and the pivot route rejoins the main route after the pack.
+- **57 more events** (setbacks, windfalls, dilemmas), close to neutral on average.
 
 Tuning knobs are all in `src/engine/tuning.ts`; data (prices, salaries, river difficulty, event effects) is in `src/content/`.
