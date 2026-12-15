@@ -1,4 +1,4 @@
-# Silicon Trail: design document (v1, 2026-12-14)
+# Farthest Round: design document (v1, 2026-12-14)
 
 An Oregon Trail-style game about launching a startup. Decided: a **web app** hosted on the Gorse Hill Lab site; the tone is **both** satire and a real
 teaching game; it is **free**. The UI follows the structure of the classic wagon-trail game; the game itself is different (no wagons, no dysentery).
@@ -8,7 +8,7 @@ The skin is a polar expedition, not the Old West. Wherever this document says tr
 underneath do not change. You are not literally a polar explorer: you launch a startup AS an expedition. Both layers stay visible: the voyage words give the flavour and
 the jokes, and every screen still says plainly what it means in startup terms (for example "Half rations: burn $6,400 a week").
 "Discovery" is a pun on purpose: customer discovery and product discovery, and the polar ship of that name.
-Working title: **Silicon Endurance** (alternatives: Silicon Discovery, Farthest Seed, or keep Silicon Trail). Repo name stays `silicon-trail` until the title is settled.
+Title: **Farthest Round**: a pun on "Farthest South" (the polar record chase) and the funding round. Page: gorsehilllab.com/farthest-round. Repo: `farthest-round`.
 
 | Old (wagon trail) | Expedition |
 |---|---|
@@ -57,8 +57,8 @@ its pictures free. Since ours are drawn fresh, none of that touches the plan. No
   sprites drawn on the same canvas, keyboard first (number keys, ENTER, arrows, space) with on-screen buttons for phones.
 - Game logic is pure and separate from the screens, driven by a seeded random generator: deterministic, testable, and runnable by bots for balance checks.
 - Saves in the browser (localStorage), including the startup graveyard of past runs. No server, no accounts, no analytics, nothing sent anywhere.
-- Repo: `GorseHillLab/silicon-trail` (MIT, public: GitHub Pages on the free organization plan serves only public repos). It deploys with GitHub Pages and,
-  because the organization's site uses the gorsehilllab.com domain, appears at gorsehilllab.com/silicon-trail/ (to be confirmed when enabling Pages).
+- Repo: `GorseHillLab/farthest-round` (MIT, public: GitHub Pages on the free organization plan serves only public repos). It deploys with GitHub Pages and,
+  because the organization's site uses the gorsehilllab.com domain, appears at gorsehilllab.com/farthest-round/ (to be confirmed when enabling Pages).
 
 ## The trail
 About 100 weeks, 30 or so stops. Progress is measured in "traction points" (the OT's miles): 0 to 2,000. Each week of travel adds points according to pace,
@@ -168,6 +168,6 @@ screen is "What the trail taught you": a short, plain summary of what happened i
 Content rules: invented companies and people only; no real person, employer, investor or company named; satire aims at situations, never at a group of people.
 
 ## Still open (small; defaults chosen)
-- Final title spelling and a name search for "Silicon Trail" (a web game does not need App Store clearance, but a clash with a known product is still worth a look).
+- Final title spelling and a name search for "Farthest Round" (a web game does not need App Store clearance, but a clash with a known product is still worth a look).
 - Whether to add sound (default: off, with a mute-by-default toggle, short 8-bit effects later).
 - A shared leaderboard (default: later, needs a server).

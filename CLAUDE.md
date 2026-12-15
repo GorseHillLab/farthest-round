@@ -1,6 +1,6 @@
-# Silicon Trail: rules for Claude Code sessions in this repo
+# Farthest Round: rules for Claude Code sessions in this repo
 
-Silicon Trail is a free, open-source (MIT) web game from Gorse Hill Lab: an Oregon Trail-style game about launching a startup, themed as a polar expedition (Shackleton and discovery). Design: `docs/design.md`.
+Farthest Round is a free, open-source (MIT) web game from Gorse Hill Lab: an Oregon Trail-style game about launching a startup, themed as a polar expedition (Shackleton and discovery). Design: `docs/design.md`.
 This file is public. It holds no personal details.
 
 ## Never copy, never let real data in
