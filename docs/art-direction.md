@@ -4,12 +4,22 @@ The first build works but looks rough next to the 1985 wagon-trail game it follo
 in a big empty window. This document is the bar for the visual overhaul. A stranger looking at one screenshot should say "that is a hand-drawn 1980s Apple II adventure".
 Everything is original: we aim at the same level of craft and the same screen structure, never at copying a picture, a glyph set or a sound.
 
+## 0. What the 1985 original actually does (observed 12-15 from its published 280 x 192 screenshot; style reference only, never copy or trace)
+A copy for reference lives OUTSIDE the repo at `~/refs/oregon-trail-1985/screenshot.png` (and `cover.jpg`); view it, do not commit it, do not reproduce any picture, glyph or sentence. What makes it beautiful is not detail, it is clarity and boldness:
+- **Six flat colours** (black, white, green, blue, violet, orange), hard edges, large solid fills, almost no dithering; silhouettes with white highlights. Our 8-colour palette already matches in spirit.
+- **Horizontal bands:** a thin illustration strip at the top (a hilltop line, a river, the subject sprite sitting on the ground), a big **black dialog box with a thick white rounded border** holding the narration or the question in large letters, a block of solid ground colour behind it, and at the bottom a **solid white status panel** with black text: labels right-aligned to a colon, values left-aligned after it (Date, Weather, Health, Food, Next landmark, Miles traveled).
+- **Big, chunky text:** about 40 columns across the full screen width, each letter a bold 7-pixel-wide cell; huge compared with ours. Lots of empty black or white space around the words.
+- The subject sprite is small, simple, centred on a line, and animated by moving across the strip (our ship sails, a sledge team crosses).
+- Landmark and store screens are one **full-screen picture with a caption box**; river screens show the river with the sprite and the choice list in the box.
+So the overhaul copies the *composition principles*: bands, bordered dialog box, white status panel, bold flat colour, large text. Dithering (below) is an accent for the aurora, water and snow, not the base.
+
 ## 1. The screen
 - Logical screen **280 x 192** (as the classic Apple II high-resolution screen). It is drawn to one canvas and scaled by WHOLE numbers (the largest that fits the window, 4x on a
   1280 x 800 desktop, 2x or 3x on phones), `image-rendering: pixelated`, centred, with a dark bezel and a very faint phosphor glow; the page around it is near-black. The canvas
   must fill most of the window: no tiny screen in a big empty page.
-- **Two regions on picture screens:** the picture panel fills the TOP 120 rows, full width, drawn right to the edges inside a 2-pixel frame; the text region below it has 72 rows (9 lines of
-  8 pixels; or 8 lines with a banner line). Text screens (menus, store, score) use the whole 24 lines.
+- **Travel and status screens (the original's three bands):** a picture strip of about 48 rows at the top (horizon, the ship or sledge team moving across it); a **dialog box** with a thick white rounded border and a black
+  interior for the narration and the question (3 to 4 lines of large text); and a **solid white status panel** at the bottom with black text, labels right-aligned to a colon (Date, Sea conditions, Health, Runway, Next stop, Distance).
+  **Landmark, store and event screens:** one full-width picture of about 120 rows with a caption box over its lower part, as in the original; choice lists live in the bordered box. Text-only screens (menus, score) use the whole 24 lines in the same box style.
 - A one-line coloured **banner** (a title bar, inverted or in a colour band) names the screen or place: the landmark name, "Outfitting the ship", "The Ship's Log".
 - Boxes: menu choices and the store price list sit in double-line boxes drawn from pixel borders; the selected line is shown inverted (white block, black text). Numbers are
   in the left column; "What is your choice?" has a blinking block cursor.
