@@ -9,7 +9,7 @@ import { GALLERY, SCENES } from './scenes';
 export { GALLERY, SCENES };
 
 /** Picture keys used by landmark content so far, and the scene each gets. Unknown keys fall back by kind. */
-const KNOWN: Record<string, string> = {
+export const KNOWN: Record<string, string> = {
   'kitchen-table': 'home-port',
   home: 'home-port',
   'home-port': 'home-port',
@@ -43,6 +43,10 @@ const KNOWN: Record<string, string> = {
   'dinner-hall': 'dinner-hall',
   'lecture-hall': 'lecture-hall',
   quay: 'quay',
+  'river-preseed': 'floes',
+  'river-compliance': 'floes',
+  'river-down-round': 'floes',
+  'river-rewrite': 'pack-ice',
 };
 
 const BY_KIND: Record<StopKind, string> = {
@@ -55,6 +59,9 @@ const BY_KIND: Record<StopKind, string> = {
   fork: 'signpost',
   end: 'flag',
 };
+
+/** True if a landmark's picture key names a scene directly or through the table above (not just a fallback). */
+export const pictureKnown = (key: string): boolean => key in SCENES || key in KNOWN;
 
 /** The scene key for a landmark picture key and kind. */
 export function artKeyFor(picture: string | undefined, kind: StopKind): string {

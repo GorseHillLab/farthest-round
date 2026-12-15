@@ -1,8 +1,8 @@
 {
-  "name": "silicon-trail",
+  "name": "farthest-round",
   "version": "0.1.0",
   "private": true,
-  "description": "Silicon Trail: a free, open-source startup trail game from Gorse Hill Lab.",
+  "description": "Farthest Round: a free, open-source game about launching a startup, told as a polar expedition, from Gorse Hill Lab.",
   "license": "MIT",
   "type": "module",
   "scripts": {

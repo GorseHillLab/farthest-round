@@ -1,8 +1,10 @@
 /** Events, departures (and the counter-offer), offers (funding and acquisition). */
 import { check, eventById } from '../../engine';
-import type { DepartureReason, LogEntry } from '../../engine';
+import type { LogEntry } from '../../engine';
+import { DEPARTURE_DISPLAY, DEPARTURE_PARTING, ROUND_DISPLAY } from '../../content';
+import { departureLine } from '../display';
 import { hash } from '../art/gfx';
-import { fill, money, pick } from '../format';
+import { money, pick } from '../format';
 import type { Line, MenuItem } from '../layout';
 import { TXT } from '../text';
 import { act, message, rejectedText } from './common';
@@ -46,10 +48,9 @@ export async function eventScreen(g: Game): Promise<void> {
 export async function reportDeparted(g: Game, entries: LogEntry[]): Promise<void> {
   for (const e of entries) {
     if (e.type !== 'departed') continue;
-    const d = TXT.departure.reason[e.reason as DepartureReason];
-    const line = fill(d?.line ?? TXT.departure.unknown, { name: e.name });
-    await g.ui.pause({ title: TXT.departure.screenTitle, art: 'quay', body: [{ text: line, color: 'amber' }] });
-    if (d) await g.ui.pause({ title: TXT.departure.epitaphTitle, art: 'log-page', body: [{ text: e.name, color: 'white', center: true }, { text: pick(d.epitaphs, g.state.seed + g.state.week + e.name.length), color: 'ice' }] });
+    const d = DEPARTURE_DISPLAY[e.reason];
+    await g.ui.pause({ title: TXT.departure.screenTitle, art: 'quay', body: [{ text: departureLine(e.reason, e.name), color: 'amber' }, { text: d.plain, color: 'ice' }] });
+    await g.ui.pause({ title: TXT.departure.epitaphTitle, art: 'log-page', body: [{ text: e.name, color: 'white', center: true }, { text: pick(DEPARTURE_PARTING[e.reason], g.state.seed + g.state.week + e.name.length), color: 'ice' }] });
   }
 }
 
@@ -64,13 +65,13 @@ export async function departureScreen(g: Game): Promise<void> {
   const d = s.departure!;
   const who = s.team.find((p) => p.id === d.personId);
   const name = who?.name ?? '?';
-  const why = TXT.departure.why[d.reason] ?? '';
+  const why = DEPARTURE_DISPLAY[d.reason];
   const entries: MenuItem[] = [
     { label: TXT.departure.cash(money(d.cashOffer)), disabled: s.cash < d.cashOffer },
     { label: TXT.departure.equity(`${d.equityOffer}%`) },
     { label: TXT.departure.none },
   ];
-  const i = await g.ui.menu({ title: TXT.departure.warnTitle, art: 'quay', body: [TXT.departure.warn(name, why), '', TXT.departure.ask] }, entries, { initial: 2 });
+  const i = await g.ui.menu({ title: TXT.departure.warnTitle, art: 'quay', body: [TXT.departure.warn(name), TXT.departure.risk(why.name, why.plain), '', TXT.departure.ask] }, entries, { initial: 2 });
   const offer = (['cash', 'equity', 'none'] as const)[i];
   const r = act(g, { type: 'counterOffer', offer });
   if (!r.ok) {
@@ -86,7 +87,7 @@ export async function offerScreen(g: Game): Promise<void> {
   const body: Line[] = [];
   if (o.kind === 'term-sheet') body.push(TXT.offer.termText(money(o.amount), money(o.preMoney), `${Math.round(o.dilution * 10) / 10}%`));
   else body.push(TXT.offer.acqText(money(o.amount)));
-  if (o.round) body.push({ text: TXT.pitch.rounds[o.round], color: 'ice' });
+  if (o.round) body.push({ text: ROUND_DISPLAY[o.round].name, color: 'ice' });
   if (o.forced) body.push('', { text: TXT.offer.forced, color: 'orange' });
   const entries: MenuItem[] = [{ label: TXT.offer.accept }, { label: TXT.offer.decline }];
   if (!o.negotiated) entries.push({ label: TXT.offer.negotiate });

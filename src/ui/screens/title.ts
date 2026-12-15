@@ -1,6 +1,6 @@
 /** The title menu, "Learn about the voyage", and the start of a new or saved voyage. */
 import { newGame } from '../../engine';
-import { historyText } from '../display';
+import { GAME_TAGLINE, GAME_TITLE, HISTORY } from '../../content';
 import type { Line } from '../layout';
 import type { SaveStore } from '../save';
 import { TXT } from '../text';
@@ -15,15 +15,19 @@ const ORDER: TitleChoice[] = ['begin', 'learn', 'log', 'continue', 'quit'];
 
 export async function titleMenu(ui: UI): Promise<TitleChoice> {
   const T = TXT.title;
-  const body: Line[] = [{ text: TXT.byline, color: 'ice', center: true }, '', T.you];
-  const i = await ui.menu({ title: TXT.gameName, art: { key: 'title', rows: 10 }, body }, items([T.begin, T.learn, T.log, T.cont, T.quit]));
+  const body: Line[] = [{ text: GAME_TAGLINE, color: 'ice', center: true }, { text: TXT.byline, color: 'white', center: true }, '', T.you];
+  const i = await ui.menu({ title: GAME_TITLE.toUpperCase(), art: { key: 'title', rows: 10 }, body }, items([T.begin, T.learn, T.log, T.cont, T.quit]));
   return ORDER[i];
 }
 
 export async function learnScreen(ui: UI): Promise<void> {
-  const history = historyText();
-  const paras = history.length > 0 ? history : [...TXT.learn.fallback];
-  await ui.pause({ title: TXT.learn.title, art: 'penguins', body: paras.flatMap((p) => [p, '']) });
+  const arts = ['ship-sail', 'pack-ice', 'boat-journey', 'rescue', 'penguins', 'log-page'];
+  await ui.pause({ title: HISTORY.title, art: 'ship-sail', body: [TXT.learn.intro, '', { text: TXT.learn.keys, color: 'ice' }] });
+  for (const [i, page] of HISTORY.pages.entries()) {
+    await ui.pause({ title: page.title, art: arts[i % arts.length], body: page.text.flatMap((t) => [t, '']) });
+  }
+  await ui.pause({ title: TXT.learn.leadership, art: 'ice-camp', body: HISTORY.leadership.flatMap((l) => [{ text: l.title, color: 'amber' as const }, l.text, '']) });
+  await ui.pause({ body: [{ text: HISTORY.sources, color: 'ice' }] });
 }
 
 export interface AppOptions {

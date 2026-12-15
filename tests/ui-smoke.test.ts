@@ -6,6 +6,9 @@ import type { Policy } from './fake-ui';
 import { MemoryStorage, SaveStore } from '../src/ui/save';
 import { runApp } from '../src/ui/screens/title';
 import { TXT } from '../src/ui/text';
+import { GAME_TITLE } from '../src/content';
+
+const TITLE = GAME_TITLE.toUpperCase();
 
 const idx = (items: { label: string }[], re: RegExp): number => items.findIndex((it) => re.test(it.label));
 
@@ -16,7 +19,7 @@ function player(opts: { cofounders: number; stopAfterTitle?: number }): Policy {
   return ({ kind, view, items }) => {
     if (kind !== 'menu') return undefined;
     const title = view.title ?? '';
-    if (title === TXT.gameName) {
+    if (title === TITLE) {
       titleVisits++;
       if (titleVisits > 1) throw new EndOfScript('back at the title');
       return 0; // begin
@@ -26,7 +29,7 @@ function player(opts: { cofounders: number; stopAfterTitle?: number }): Policy {
     if (title === TXT.store.title) {
       const sail = idx(items, /Set sail|Done shopping/);
       for (const [i, it] of items.entries()) {
-        if (/^(Laptop|Cloud|Marketing)/.test(it.label) && !seen.has(it.label)) {
+        if (/^(Sledge|Coal|Cameras)/.test(it.label) && !seen.has(it.label)) {
           seen.add(it.label);
           return i;
         }
@@ -101,7 +104,7 @@ describe('the screens, driven without a browser', () => {
     // a fresh session offers the saved voyage and carries on to the end
     const resumed = player({ cofounders: 0, stopAfterTitle: 1 });
     const ui2 = new FakeUI((shown, n) => {
-      if (shown.view.title === TXT.gameName) throw new EndOfScript('back at the title');
+      if (shown.view.title === TITLE) throw new EndOfScript('back at the title');
       return resumed(shown, n);
     });
     await expect(runApp({ ui: ui2, saves: new SaveStore(storage), seed: () => 9 })).rejects.toBeInstanceOf(EndOfScript);

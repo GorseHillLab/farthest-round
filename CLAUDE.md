@@ -15,7 +15,7 @@ This file is public. It holds no personal details.
 - TypeScript, Vite, no UI framework. Game logic is pure (state in, state out) and separate from the screens; all randomness comes from one seeded generator.
 - Game content (backgrounds, events, landmarks, advice, epitaphs, prices, lessons) lives in data files under `src/content/`, never inside logic code.
 - Tests with Vitest. `npm test`, `npm run typecheck` and `npm run build` must pass before any commit. A bot simulator (`npm run sim`) plays many runs to check balance.
-- Fonts: VT323 (OFL) only, bundled; no other web fonts, no CDN, no remote scripts.
+- Fonts: VT323 (OFL) only, bundled; no other web fonts, no CDN, no remote scripts. The font's licence file (`src/ui/fonts/VT323-OFL.txt`) keeps the font author's published copyright line verbatim, because the licence requires it; it is the one allowed exception to the no-email rule.
 - Keyboard first (numbers, ENTER, arrows, space) with on-screen buttons for phones; respect reduced motion; sound off by default.
 
 ## Commits

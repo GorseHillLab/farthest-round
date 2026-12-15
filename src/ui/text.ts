@@ -4,12 +4,10 @@
  * epitaphs, lessons) lives in this one file, so a re-theme is a one-file change. Each label says the voyage
  * word and, plainly, what it means for the startup.
  */
-import type { BurnRate, DepartureReason, FortOption, HealthWord, HireKind, Pace, RiverMethod, RoundKind, SkillId, StopKind, Weather } from '../engine/types';
+import type { SkillId } from '../engine/types';
 
 export const TXT = {
-  gameName: 'FARTHEST ROUND',
   byline: 'A voyage in startup form. From Gorse Hill Lab.',
-  tagline: 'Launch a company as if it were an expedition to the far south.',
 
   title: {
     you: 'You may:',
@@ -27,24 +25,12 @@ export const TXT = {
   askEnter: 'Type, then press ENTER',
 
   learn: {
-    title: 'About the voyage',
-    // used only when the content has no history text
-    fallback: [
-      'You are launching a startup, and the game tells it as a polar expedition: a long voyage south from the home port to the far shore, about a hundred weeks of sailing, stores that run low and a crew that must stay well.',
-      'Each week you choose how hard to push, how much to spend and what to do next. Ports, ice and weather stand in for fundraising, hiring, competitors and funding winters.',
-      'Nobody dies in this game. People leave: they burn out, take a berth on a bigger ship, sign with a rival or fall out with the officers.',
-      'Keys: number keys choose, ENTER continues, arrows move, ESC goes back. On a phone, tap the buttons under the picture.',
-      'Everything here is invented, drawn and written fresh. Saves stay in your browser; nothing is sent anywhere.',
-    ],
+    intro: 'Farthest Round tells a startup as a polar expedition. Here is the real voyage that inspired it.',
+    keys: 'Keys: number keys choose, ENTER continues, arrows move, ESC goes back. On a phone, tap the buttons under the picture.',
+    leadership: 'What the Endurance teaches',
   },
 
   setup: {
-    recruitTitle: 'OFFICERS WANTED',
-    recruit: [
-      'Officers wanted for a voyage to the far shore. The pay is thin, the nights are long and the weather is loud.',
-      'Success is uncertain. Those who sail will remember it for good.',
-      'Bring a plan, warm socks and a sense of humour. Apply within.',
-    ],
     whoAreYou: 'Many people have signed the ship\'s articles. First, what were you before this voyage?',
     chooseBackground: 'What was your background?',
     compare: 'Compare the backgrounds side by side',
@@ -57,11 +43,9 @@ export const TXT = {
     network: 'Network',
     shipLine: (name: string) => `Ship: ${name}`,
     officer: (n: number) => `Officer ${n}`,
-    beThis: (name: string) => `Be a ${name}`,
+    beThis: (name: string) => `Choose: ${name}`,
     seeList: 'See the list again',
     focusAsk: 'Which skill is your strength?',
-    focusEngineering: 'Engineering',
-    focusProduct: 'Product',
     yourName: 'What is your name?',
     howManyCofounders: 'How many cofounders sail with you? More officers cover more skills but split the equity.',
     cofounderNone: 'None. I sail alone.',
@@ -83,13 +67,6 @@ export const TXT = {
     summaryGo: 'Go shopping for the voyage',
   },
 
-  skills: {
-    engineering: 'Engineering',
-    product: 'Product',
-    sales: 'Sales',
-    financeOps: 'Finance and operations',
-    designCraft: 'Design and craft',
-  } as Record<SkillId, string>,
   skillShort: { engineering: 'E', product: 'P', sales: 'S', financeOps: 'F', designCraft: 'D' } as Record<SkillId, string>,
 
   labels: {
@@ -107,6 +84,7 @@ export const TXT = {
     reputation: 'Reputation',
     conditions: 'Sea conditions',
     next: 'Next stop',
+    nextShort: 'Next',
     distance: 'Distance',
     progress: 'Voyage',
     date: 'Date',
@@ -119,32 +97,11 @@ export const TXT = {
     stores: 'Stores',
   },
 
-  pace: {
-    sustainable: { name: 'Steady', text: 'Sustainable. Steady progress, morale holds, few bugs.' },
-    crunch: { name: 'Forced march', text: 'Crunch. Faster, but morale sinks and tech debt grows.' },
-    'death-march': { name: 'Death march', text: 'Brutal. Fastest, but burnout and debt pile up.' },
-  } as Record<Pace, { name: string; text: string }>,
   paceTitle: 'Change pace',
   paceAsk: 'How hard will the company push?',
 
-  rations: {
-    lean: { name: 'Quarter rations', text: 'Lean burn. Runway stretches; morale and hiring power dip.' },
-    normal: { name: 'Half rations', text: 'Normal burn. A fair spend for a fair voyage.' },
-    lavish: { name: 'Full rations', text: 'Lavish burn. Morale and hiring rise; stores vanish.' },
-  } as Record<BurnRate, { name: string; text: string }>,
   rationsTitle: 'Change rations',
   rationsAsk: 'How much will the ship spend each week?',
-
-  weather: {
-    'bull-run': { name: 'Open water', text: 'A bull market. Money and customers come easier.' },
-    steady: { name: 'Steady going', text: 'An ordinary market.' },
-    rough: { name: 'Heavy pack', text: 'A rough market. Everything takes longer.' },
-    'funding-winter': { name: 'Polar winter', text: 'A funding winter. Cash is scarce and hiring is dear.' },
-  } as Record<Weather, { name: string; text: string }>,
-
-  health: { good: 'good', fair: 'fair', poor: 'poor', 'very poor': 'very poor' } as Record<HealthWord, string>,
-
-  hireKinds: { engineer: 'engineer', designer: 'designer', salesperson: 'salesperson', generalist: 'generalist' } as Record<HireKind, string>,
 
   trail: {
     menuTitle: 'The voyage',
@@ -216,8 +173,6 @@ export const TXT = {
   tradeTo: 'And take which supply in return?',
   tradeHow: (from: string) => `How many dollars of ${from} do you give up?`,
   tradeDone: (gave: string, from: string, got: string, to: string) => `You traded ${gave} of ${from} for ${got} of ${to}.`,
-  supplyNames: { equipment: 'equipment', cloud: 'coal (cloud credits)', marketing: 'cameras and flags (marketing)', repair: "carpenter's spares (repair fund)" } as Record<string, string>,
-
   map: { title: 'Map of the voyage', here: ' <- you are here', next: ' (next)', done: '[x] ', todo: '[ ] ' },
 
   stop: {
@@ -230,36 +185,14 @@ export const TXT = {
     talk: 'Talk to the company',
     stores: "Look at the ship's stores",
     here: 'You may:',
-    kind: {
-      'fort-accelerator': "At the Geographical Society's patron dinner (an accelerator)",
-      'fort-coworking': 'At the whaling station (a coworking space)',
-      'fort-conference': 'On the lecture circuit (a conference)',
-    } as Partial<Record<StopKind, string>>,
   },
-  fort: {
-    'accelerator-deal': { label: 'Accept the patrons\' standard terms', text: 'Cash for a slice of the ship, and a weekly commitment.' },
-    mentors: { label: 'Dine with the mentors', text: 'A boost to your network.' },
-    practice: { label: 'Rehearse your pitch', text: 'A practice round improves the next pitch.' },
-    'cheap-desk': { label: 'Take a cheap bunk in the station', text: 'Cheaper rent from now on.' },
-    'talent-board': { label: 'Read the talent board', text: 'A cheaper, likelier hire.' },
-    chat: { label: 'Chat with the whalers', text: 'Advice, or a lead.' },
-    booth: { label: 'Rent a booth at the exhibition', text: 'Leads for your product.' },
-    introductions: { label: 'Seek introductions', text: 'Meet patrons and clients.' },
-    'crowd-hire': { label: 'Hire from the crowd', text: 'Offer a berth to someone in the hall.' },
-  } as Record<FortOption, { label: string; text: string }>,
   fortResult: { yes: 'It went well.', no: 'Nothing came of it.' },
   adviceTitle: "A mentor's advice",
 
   river: {
     title: 'Ice crossing',
-    methods: {
-      diy: { label: 'Jump the floes yourselves', text: 'Free, but risky.' },
-      hack: { label: 'Rig sledges and cut a channel', text: 'Cheap, medium risk, adds tech debt.' },
-      vendor: { label: 'Hire a pilot or icebreaker', text: 'Costs cash, safest.' },
-      wait: { label: 'Wait for the ice to open', text: 'Costs a week of runway; the ice may ease.' },
-    } as Record<RiverMethod, { label: string; text: string }>,
     ask: 'How will you cross?',
-    chance: (p: number) => `${p}% chance of failure`,
+    chance: (p: number) => `${p}% risk of failure`,
     cantAfford: 'cannot afford',
     success: 'You are across.',
     failure: 'The crossing went badly. You lost time, money and heart.',
@@ -273,25 +206,12 @@ export const TXT = {
   event: { why: 'Why it matters:', lessonLead: 'Why it matters', choose: 'What will you do?', outcomeWin: 'It worked.', outcomeLose: 'It did not work.', notAvailable: '(not available)' },
 
   departure: {
-    reason: {
-      burnout: { line: '{name} has collapsed from exhaustion.', epitaphs: ['Pushed too long on too little rest.', 'The company needed a rest it did not give.', 'Tired people leave before they say so.'] },
-      'big-company': { line: '{name} has taken a berth on a bigger, steadier ship.', epitaphs: ['The offer was warmer than the weather here.', 'Good luck to them, and a handshake.', 'Steady pay is a strong argument.'] },
-      poached: { line: '{name} has signed with a rival expedition.', epitaphs: ['A better offer arrived at the right moment.', 'They took what they learned here with them.', 'Perks and equity are cheaper than a replacement.'] },
-      'founder-breakup': { line: '{name} and the other officers have fallen out. {name} has left.', epitaphs: ['Small quarrels grow in a small cabin.', 'Nobody spoke up until it was too late.', 'Talk early; the ice does not wait.'] },
-      'visa-personal': { line: '{name} has gone ashore for personal reasons.', epitaphs: ['Life asked for something the voyage could not give.', 'Paperwork and family come first.', 'They go with the crew\'s thanks.'] },
-    } as Record<DepartureReason, { line: string; epitaphs: string[] }>,
     unknown: '{name} has left the company.',
     screenTitle: 'A departure',
     epitaphTitle: 'Parting words',
     warnTitle: 'An officer is thinking of leaving',
-    warn: (name: string, why: string) => `${name} is thinking of leaving: ${why}`,
-    why: {
-      burnout: 'worn out by the pace',
-      'big-company': 'a bigger ship has made an offer',
-      poached: 'a rival expedition is courting them',
-      'founder-breakup': 'tension with the other officers',
-      'visa-personal': 'personal reasons',
-    } as Record<DepartureReason, string>,
+    warn: (name: string) => `${name} is thinking of leaving.`,
+    risk: (what: string, plain: string) => `The risk: ${what.toLowerCase()} (${plain.toLowerCase()}).`,
     ask: 'Will you make a counter-offer?',
     cash: (c: string) => `Offer a bonus of ${c}`,
     equity: (e: string) => `Offer ${e} more equity`,
@@ -318,8 +238,6 @@ export const TXT = {
 
   pitch: {
     title: 'Make a pitch',
-    investor: 'Meet the patrons (investors)',
-    enterprise: 'Sell the rights (enterprise clients)',
     ask: 'Whom will you pitch?',
     roundAsk: 'Which round are you raising?',
     reasons: {
@@ -340,23 +258,8 @@ export const TXT = {
       stall: 'The committee stalls. No decision.',
     } as Record<string, string>,
     failedSummary: 'The room was noisy and the pitch lost its thread',
-    standIn: {
-      title: 'The pitch',
-      hint: 'Press SPACE when the marker is in the green.',
-      time: (s: number) => `Time ${s}`,
-      presses: (n: number, max: number) => `Answers ${n} of ${max}`,
-      last: (p: number) => `Last answer: ${p}%`,
-      summary: (good: number, total: number) => `${good} of ${total} answers landed well`,
-    },
     capped: 'You could have carried more, but the ship cannot take it.',
     summary: (s: string) => `Result: ${s}`,
-    rounds: {
-      preseed: 'Pre-seed round',
-      seed: 'Seed round',
-      'series-a': 'Series A',
-      bridge: 'Bridge round',
-      'down-round': 'Down round',
-    } as Record<RoundKind, string>,
   },
 
   talk: {
@@ -380,17 +283,11 @@ export const TXT = {
     title: 'The voyage ends',
     exitWords: {
       ipo: 'You plant the flag.',
+      'everyone-home': 'Every soul who sailed is home again.',
       acquisition: 'The ship is taken in tow.',
       'ramen-profitable': 'You winter at a self-sufficient harbour.',
       zombie: 'The ship is becalmed.',
       shutdown: 'The ship is lost.',
-    } as Record<string, string>,
-    exitName: {
-      ipo: 'Planting the flag (IPO)',
-      acquisition: 'Taken in tow (acquired)',
-      'ramen-profitable': 'Wintering at harbour (profitable)',
-      zombie: 'Becalmed (zombie company)',
-      shutdown: 'The ship is lost (shut down)',
     } as Record<string, string>,
     scoreTitle: 'Your score',
     rows: {
@@ -398,6 +295,9 @@ export const TXT = {
       equity: 'Your share of it',
       equityValue: 'Your share in dollars',
       health: 'Crew health',
+      crew: 'Crew score (hands, weeks)',
+      crewHealth: 'Spirits of the crew',
+      crewAboard: 'People brought home',
       product: 'Product quality',
       customers: 'Customers',
       cash: 'Cash left',
@@ -416,14 +316,35 @@ export const TXT = {
       'out-of-cash': 'The cash ran out.',
       'founder-burnout': 'The founder burned out.',
       'no-cofounders': 'No officers were left.',
+      'no-team': 'No officers were left.',
+      'founder-left': 'The founder left the ship.',
+      'whole-crew-home': 'Nobody left, and nobody was lost on the way.',
+      'ipo-bell': 'The company went public.',
+      'offer-accepted': 'You accepted the offer.',
+      'end-of-trail-sale': 'The company was sold at the far shore.',
+      'event-sale': 'A sudden offer was taken.',
+      profitable: 'Revenue covered the costs.',
+      'bridge-not-profitable': 'The harbour was reached, but the costs outran the revenue.',
+      'out-of-time': 'The voyage ran out of time.',
     } as Record<string, string>,
+    homeTitle: 'Everyone comes home',
+    homeWords: ['You did not plant the flag.', 'You did something harder: every officer and every hand who sailed is still aboard.'],
+    homeNote: 'This is the quiet hero ending. No exit, but the whole crew.',
+    historyNote: 'The Endurance never reached the far shore either. All 28 men of her crew came home.',
+    lessonLead: (n: number) => (n === 1 ? 'One lesson from the voyage.' : `${n} lessons from the voyage.`),
+    lessonGood: 'Went well',
+    lessonWarn: 'Watch out',
+    lessonBad: 'Went wrong',
+    leadershipTitle: 'What the Endurance teaches',
   },
 
   shipLog: {
     title: "The ship's log of lost expeditions",
+    cameHome: 'came home',
+    homeTitle: 'Came home',
     empty: 'The log is empty. Every voyage ends up here, whatever the ending.',
     row: (n: number, name: string, exit: string, score: string) => `${n}. ${name}: ${exit}, ${score}`,
-    clear: 'Burn the log (erase all entries)',
+clear: 'Burn the log (erase all entries)',
     cleared: 'The log is empty again.',
     confirmClear: 'Erase the whole log? This cannot be undone.',
     yes: 'Yes, erase it',
@@ -481,6 +402,3 @@ export function humanize(id: string): string {
   const s = id.replace(/[-_]+/g, ' ').trim();
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
-
-export const exitName = (exit: string): string => (TXT.end.exitName as Record<string, string>)[exit] ?? humanize(exit);
-export const exitWords = (exit: string): string => (TXT.end.exitWords as Record<string, string>)[exit] ?? exitName(exit);

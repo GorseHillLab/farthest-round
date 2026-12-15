@@ -17,12 +17,13 @@ from playwright.sync_api import sync_playwright
 
 VIEWPORTS = {'desktop': {'width': 1280, 'height': 800}, 'phone': {'width': 360, 'height': 740}}
 ITEM = re.compile(r'^\s*(\d+)\. (.*)$')
-BUY = {'Laptop set': 2, 'Desks and monitors': 2, 'Cloud credits': 6, 'Marketing budget': 4, 'Repair fund': 3}
+BUY = {'Sledge set': 2, 'Tents and bunks': 2, 'Coal': 6, 'Cameras and flags': 4, "Carpenter's spares": 3}
 
 
 class Bot:
-    def __init__(self, page, out: Path, taps: bool, label: str, cofounders: int = 0):
+    def __init__(self, page, out: Path, taps: bool, label: str, cofounders: int = 0, background: int = 3, lean: bool = True):
         self.page, self.out, self.taps, self.label = page, out, taps, label
+        self.background, self.lean = background, lean
         self.cofounders = cofounders
         self.trace = False
         self.seen: set[str] = set()
@@ -93,9 +94,9 @@ class Bot:
         if 'Begin the voyage' in text:
             return self.find(items, 'Begin the voyage')
         if 'What was your background' in text:
-            return 3
-        if title.startswith('Be a') or self.find(items, r'^Be a '):
-            return self.find(items, r'^Be a ')
+            return self.background
+        if self.find(items, r'^Choose: '):
+            return self.find(items, r'^Choose: ')
         if 'How many cofounders' in text:
             return self.cofounders + 1
         if 'How will the ship be owned' in text:
@@ -115,7 +116,7 @@ class Bot:
             return self.trail(items)
         if title == 'Morale supplies':
             return self.find(items, '^Done')
-        if title == 'Change rations' and self.once('lean'):
+        if title == 'Change rations' and self.lean and self.once('lean'):
             return self.find(items, '^Quarter rations')
         if title in ('Change pace', 'Change rations'):
             return self.find(items, '^Go back')
@@ -128,7 +129,7 @@ class Bot:
         if self.find(items, r'Jump the floes'):
             return self.find(items, r'Hire a pilot') or self.find(items, r'Rig sledges') or 1
         if 'Which way will you go' in text:
-            return self.find(items, r'Take the offer') or self.find(items, r'Push on|Stay|Keep') or first()
+            return self.find(items, r'Take the tow') or self.find(items, r'Push on|Stay|Keep|Winter') or first()
         if 'What will you do?' in text:
             return first()
         if self.find(items, 'Wish them well'):
@@ -158,7 +159,7 @@ class Bot:
         return self.find(items, r'^Sail on$')
 
     def stop(self, items):
-        n = self.find(items, r'^Accept the patrons|^Dine with|^Rehearse|^Take a cheap bunk|^Read the talent|^Chat with|^Rent a booth|^Seek intro')
+        n = self.find(items, r"^Sign the patrons|^Dine with|^Rehearse|^Rent a hut|^Read the notice|^Share a pipe|^Hire a stall|^Seek intro")
         if n and self.once('fort-' + str(self.steps // 40)):
             return n
         n = self.find(items, r"^Hear a mentor")
@@ -169,7 +170,7 @@ class Bot:
     def pitch(self, items):
         if 'Which round' in self.text():
             return 1
-        if 'Meet the patrons (investors): ' not in self.text():
+        if 'Meet the patrons: ' not in self.text():
             n = self.find(items, r'^Meet the patrons')
             if n:
                 return n
@@ -204,7 +205,7 @@ class Bot:
         else:
             self.page.wait_for_timeout(50)
         self.page.wait_for_timeout(25)
-        return 'The voyage ends' not in title and 'Your voyage is now' not in text
+        return 'Your voyage is now' not in text
 
 
 def main() -> int:
@@ -214,6 +215,9 @@ def main() -> int:
     ap.add_argument('--out', default='shots')
     ap.add_argument('--taps', action='store_true')
     ap.add_argument('--cofounders', type=int, default=0)
+    ap.add_argument('--background', type=int, default=3, help='menu number of the founder background')
+    ap.add_argument('--no-lean', action='store_true')
+    ap.add_argument('--reduced', action='store_true', help='emulate prefers-reduced-motion')
     ap.add_argument('--trace', action='store_true', help='print each screen the bot sees')
     ap.add_argument('--saves', help='JSON from scripts/make-saves.ts')
     ap.add_argument('--scenario', help='name inside --saves to open with Continue')
@@ -223,7 +227,7 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        ctx = browser.new_context(viewport=VIEWPORTS[args.viewport], has_touch=args.viewport == 'phone', device_scale_factor=2 if args.viewport == 'phone' else 1)
+        ctx = browser.new_context(viewport=VIEWPORTS[args.viewport], has_touch=args.viewport == 'phone', device_scale_factor=2 if args.viewport == 'phone' else 1, reduced_motion='reduce' if args.reduced else 'no-preference')
         if args.saves and args.scenario:
             import json
             data = json.load(open(args.saves))[args.scenario]
@@ -234,7 +238,7 @@ def main() -> int:
         page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
         page.goto(args.url)
         page.wait_for_selector('#controls[data-kind]')
-        bot = Bot(page, out, args.taps, args.scenario or args.viewport, args.cofounders)
+        bot = Bot(page, out, args.taps, args.scenario or args.viewport, args.cofounders, args.background, not args.no_lean)
         bot.trace = args.trace
         ended = False
         while bot.steps < args.max_steps:
