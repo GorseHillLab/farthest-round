@@ -63,17 +63,54 @@ export class AudioManager {
     return () => this.listeners.delete(l);
   }
 
-  /** Wait for the first key press, tap or click, then make the audio context. Safe to call more than once. */
+  /**
+   * Wait for the first key press, tap or click, then make the audio context. Safe to call more than once. The listeners
+   * stay: on an iPhone a context made on the first touch can stay stopped, so any later gesture starts it while sound is on.
+   */
   unlockOnFirstGesture(): void {
     const w = this.win;
     if (!w || this.unlocked || this.armed) return;
     this.armed = true;
-    const go = () => {
-      for (const ev of EVENTS) w.removeEventListener(ev, go, true);
-      this.unlock();
-    };
+    const go = () => this.gesture();
     for (const ev of EVENTS) w.addEventListener(ev, go, true);
     w.document.addEventListener('visibilitychange', () => this.visibility());
+  }
+
+  /** A key press, tap or click: make the context if need be, and if sound is on but the context is stopped, start it. */
+  private gesture(): void {
+    this.unlock();
+    const ctx = this.ctx;
+    if (!ctx || !this.audible() || ctx.state === 'running') return;
+    this.session('playback');
+    void ctx.resume().catch(() => {});
+    this.prime();
+  }
+
+  /**
+   * An iPhone mutes web audio with its silent switch unless the page asks to be treated as playback (Safari 16.4 and
+   * later). The game asks only while the player has sound on, which they chose; switching sound off gives it back.
+   */
+  private session(type: 'playback' | 'auto'): void {
+    try {
+      const s = (this.win?.navigator as { audioSession?: { type: string } } | undefined)?.audioSession;
+      if (s && s.type !== type) s.type = type;
+    } catch {
+      /* not supported: nothing to do */
+    }
+  }
+
+  /** A one-sample silent sound started inside a gesture: some iPhones only let a context make sound after one. */
+  private prime(): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    try {
+      const src = ctx.createBufferSource();
+      src.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch {
+      /* nothing to prime */
+    }
   }
 
   /** Create the context now. Only call from a user gesture (the key, tap and click handlers do). */
@@ -109,9 +146,11 @@ export class AudioManager {
     } catch {
       /* private mode: the choice just lasts for this visit */
     }
-    // switching on is itself a gesture (the key or the button), so the context may be made here
+    // switching on is itself a gesture (the key or the button), so the context may be made and started here
+    this.session(m ? 'auto' : 'playback');
     if (!m) this.unlock();
     this.sync();
+    if (!m) this.prime();
     for (const l of [...this.listeners]) l(m);
   }
 
@@ -138,6 +177,7 @@ export class AudioManager {
       void ctx.suspend().catch(() => {});
       return;
     }
+    this.session('playback');
     void ctx.resume().catch(() => {});
     if (this.wanted && this.current?.id !== this.wanted) this.begin(this.wanted);
   }
@@ -204,7 +244,7 @@ export class AudioManager {
   }
 }
 
-const EVENTS = ['pointerdown', 'keydown', 'touchend'] as const;
+const EVENTS = ['pointerdown', 'touchend', 'click', 'keydown'] as const;
 
 function safeStorage(): Pick<Storage, 'getItem' | 'setItem'> | null {
   try {

@@ -241,6 +241,20 @@ describe('the manager', () => {
     expect(a.toggle()).toBe('Sound off');
     expect(seen).toEqual([false, true]);
   });
+  it('asks an iPhone to play through the silent switch only while sound is on', () => {
+    const audioSession = { type: 'auto' };
+    const win = { navigator: { audioSession } } as unknown as Window & typeof globalThis;
+    const a = new AudioManager(mem(), win);
+    expect(audioSession.type).toBe('auto');
+    a.setMuted(false);
+    expect(audioSession.type).toBe('playback');
+    a.setMuted(true);
+    expect(audioSession.type).toBe('auto');
+    // a browser without the audio session API is fine too
+    const b = new AudioManager(mem(), { navigator: {} } as unknown as Window & typeof globalThis);
+    b.setMuted(false);
+    b.setMuted(true);
+  });
   it('does nothing, and does not fail, without a browser', () => {
     const a = new AudioManager(mem(), null);
     a.unlockOnFirstGesture();
