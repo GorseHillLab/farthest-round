@@ -178,13 +178,13 @@ describe('the screen layouts', () => {
 describe('the pictures', () => {
   it('draws every picture with several colours and no gaps, still and in motion', () => {
     for (const [key, scene] of Object.entries(SCENES)) {
-      for (const t of [0, 2.5]) {
+      for (const t of [0, 2.5, -0.016, -0.3]) {
         const strip = key.startsWith('strip-');
         const px = new Pixels(280, strip ? 48 : 120);
         px.data.fill(255);
         drawArt(new Gfx(px, 0, 0, 280, px.h, t), { key, rows: strip ? 6 : undefined, progress: 0.5, marks: [{ at: 0.2, done: true }] });
         expect(px.data.every((v) => v < COLORS.length), `${key} leaves pixels undrawn`).toBe(true);
-        expect(new Set(px.data).size, `${key} is too plain`).toBeGreaterThanOrEqual(4);
+        expect(new Set(px.data).size, `${key} is too plain`).toBeGreaterThanOrEqual(4); // t may be a hair negative: rAF stamps can predate the clock's start
       }
       expect(scene).toBeTypeOf('function');
     }

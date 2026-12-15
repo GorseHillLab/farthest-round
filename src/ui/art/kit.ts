@@ -617,7 +617,7 @@ const DOG = [
 ];
 /** A sledge dog, trotting (two frames). */
 export function dog(g: Gfx, x: number, foot: number, phase = 0, flip = false): void {
-  const frame = g.t ? Math.floor(g.t * 8 + phase) % 2 : 0;
+  const frame = g.t > 0 ? Math.floor(g.t * 8 + phase) % 2 : 0;
   g.sprite(DOG[frame], x, foot - 5, { flip });
 }
 
@@ -644,7 +644,7 @@ export function sledgeTeam(g: Gfx, x: number, foot: number, dogs = 4): void {
   g.line(x + 6, foot - 10, x + 6, foot - 3, 'black');
   g.line(x + 14, foot - 10, x + 14, foot - 3, 'black');
   // the driver behind, breath in the cold air
-  const step = g.t ? Math.floor(g.t * 4) % 2 : 0;
+  const step = g.t > 0 ? Math.floor(g.t * 4) % 2 : 0;
   person(g, x - 5, foot, { pose: step ? 'walk' : 'stand', coat: 'deepBlue', hat: 'black' });
   if (g.t && Math.sin(g.t * 2) > 0.3) g.px(x - 1, foot - 8, 'white');
 }
@@ -662,7 +662,7 @@ const BIRD = [
 ];
 /** A gull or albatross in flight (flaps with time). */
 export function bird(g: Gfx, x: number, y: number, c: Color = 'black', phase = 0, big = false): void {
-  const f = g.t ? Math.floor(g.t * 4 + phase) % 2 : 0;
+  const f = g.t > 0 ? Math.floor(g.t * 4 + phase) % 2 : 0;
   g.sprite(BIRD[f], x, y, { pal: { k: c }, scale: big ? 2 : 1 });
 }
 

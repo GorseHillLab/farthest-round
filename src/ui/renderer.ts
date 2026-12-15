@@ -143,7 +143,8 @@ export class Renderer {
   private paint(now = performance.now()): void {
     if (!this.frame || this.suspended) return;
     this.lastTick = now;
-    const t = this.reducedMotion ? 0 : (now - this.t0) / 1000;
+    // requestAnimationFrame timestamps can be a hair older than t0: the clock never runs backwards (a negative time broke the two-frame animations)
+    const t = this.reducedMotion ? 0 : Math.max(0, (now - this.t0) / 1000);
     const reveal = this.revealTotal > 0 ? revealAt((now - this.revealStart) / 1000, this.revealTotal) : Infinity;
     const look = this.reducedMotion ? STILL : { t, reveal, cursorOn: Math.floor(t * 2.5) % 2 === 0 };
     this.geo = compose(this.px, this.frame, look);

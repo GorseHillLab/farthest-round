@@ -245,7 +245,8 @@ def main() -> int:
             ctx.add_init_script(f"if (!sessionStorage.getItem('seeded')) {{ localStorage.setItem('farthest-round.save.v1', {json.dumps(json.dumps(data))}); sessionStorage.setItem('seeded', '1'); }}")
         page = ctx.new_page()
         errors: list[str] = []
-        page.on('pageerror', lambda e: errors.append(f'{e} (after step {bot.steps}, screen {bot.last_title})' if 'bot' in locals() else str(e)))
+        where = {'step': 0, 'title': ''}
+        page.on('pageerror', lambda e: errors.append(f"{e} (after step {where['step']}, screen {where['title']!r}) {getattr(e, 'stack', '')}"))
         page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
         page.goto(args.url)
         page.wait_for_selector('#controls[data-kind]', state='attached')
@@ -253,6 +254,7 @@ def main() -> int:
         bot.trace = args.trace
         ended = False
         while bot.steps < args.max_steps:
+            where['step'], where['title'] = bot.steps, bot.last_title
             if not bot.step():
                 ended = True
                 break
