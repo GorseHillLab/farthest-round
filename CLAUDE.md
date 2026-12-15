@@ -1,0 +1,23 @@
+# Silicon Trail: rules for Claude Code sessions in this repo
+
+Silicon Trail is a free, open-source (MIT) web game from Gorse Hill Lab: an Oregon Trail-style game about launching a startup. Design: `docs/design.md`.
+This file is public. It holds no personal details.
+
+## Never copy, never let real data in
+- **Our own art and words only.** The game's rules and the order of its screens follow the classic wagon-trail game, but never copy any picture, sprite,
+  music, sound, text, name or code from the Oregon Trail or any other game or product. Draw pixel art in code, write every line of text fresh.
+- **Invented people and companies only.** No real person, employer, investor, company, product or place of work in any text, example or test. Satire aims at
+  situations, never at a group of people. Every background is described kindly.
+- No secrets, no personal details, no machine paths, no emails, no tracking, no analytics, no network calls from the game. Saves stay in the browser.
+
+## How we build
+- TypeScript, Vite, no UI framework. Game logic is pure (state in, state out) and separate from the screens; all randomness comes from one seeded generator.
+- Game content (backgrounds, events, landmarks, advice, epitaphs, prices, lessons) lives in data files under `src/content/`, never inside logic code.
+- Tests with Vitest. `npm test`, `npm run typecheck` and `npm run build` must pass before any commit. A bot simulator (`npm run sim`) plays many runs to check balance.
+- Fonts: VT323 (OFL) only, bundled; no other web fonts, no CDN, no remote scripts.
+- Keyboard first (numbers, ENTER, arrows, space) with on-screen buttons for phones; respect reduced motion; sound off by default.
+
+## Commits
+- Use the repo's local git identity as set; never change it, and never use another email.
+- End each commit message with a `Co-Authored-By:` line. Never add a `Claude-Session:` line or any session link to commits, code or docs.
+- Small commits, one change each, tests passing.
