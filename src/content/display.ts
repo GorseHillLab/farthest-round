@@ -162,6 +162,15 @@ export const HIRE_KIND_DISPLAY: Record<HireKind, DisplayText> = {
   generalist: d('Able hand', 'Generalist'),
 };
 
+/** A short parting line shown after someone leaves, by reason: kind to the person, honest about the cause. */
+export const DEPARTURE_PARTING: Record<DepartureReason, string[]> = {
+  burnout: ['Pushed too long on too little rest.', 'The company needed a rest it did not give.', 'Tired people leave before they say so.'],
+  'big-company': ['The offer was warmer than the weather here.', 'Good luck to them, and a handshake.', 'Steady pay is a strong argument.'],
+  poached: ['A better offer arrived at the right moment.', 'They took what they learned here with them.', 'Perks and equity are cheaper than a replacement.'],
+  'founder-breakup': ['Small quarrels grow in a small cabin.', 'Nobody spoke up until it was too late.', 'Talk early; the ice does not wait.'],
+  'visa-personal': ['Life asked for something the voyage could not give.', 'Paperwork and family come first.', 'They go with the crew\'s thanks.'],
+};
+
 /** Words the status screen and menus use again and again. */
 export const WORDS = {
   trail: d('The voyage', 'The trail from idea to exit'),

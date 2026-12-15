@@ -1,8 +1,8 @@
 /** The setup flow: recruitment text, backgrounds, cofounders, equity, the ship's name, the departure quarter. */
-import { BACKGROUNDS, FIRST_NAMES, LAST_NAMES } from '../../content';
+import { BACKGROUNDS, FIRST_NAMES, LAST_NAMES, SKILL_DISPLAY, WANTED_AD } from '../../content';
 import { SKILL_IDS } from '../../engine';
 import type { Background, GameSetup, PersonSetup } from '../../engine';
-import { nameOf } from '../display';
+import { nameOf, withPlain } from '../display';
 import { bar, kv, money, padLeft, padRight, pct1 } from '../format';
 import type { Line } from '../layout';
 import type { Meta } from '../save';
@@ -17,7 +17,7 @@ export function backgroundDetail(bg: Background): Line[] {
   lines.push(kv(S.startingCash, money(bg.startingCash), 'amber'));
   lines.push(kv(S.multiplier, `x${bg.multiplier}`, 'green'));
   lines.push(kv(S.network, `${bar(bg.network, 5, 5)} ${bg.network}`, 'white'));
-  for (const id of SKILL_IDS) lines.push(kv(TXT.skills[id], `${bar(bg.skills[id], 5, 5)} ${bg.skills[id]}`, 'white'));
+  for (const id of SKILL_IDS) lines.push(kv(SKILL_DISPLAY[id].name, `${bar(bg.skills[id], 5, 5)} ${bg.skills[id]}`, 'white'));
   lines.push('');
   lines.push({ text: bg.quirk, color: 'orange' });
   return lines;
@@ -37,7 +37,7 @@ async function chooseBackground(ui: UI, who: string): Promise<PersonSetup['backg
     const labels = [...BACKGROUNDS.map(nameOf), S.compare];
     const i = await ui.menu({ title: S.chooseBackground, body: [who] }, labels.map((label) => ({ label })), { initial: 0 });
     if (i === BACKGROUNDS.length) {
-      await ui.pause({ title: S.compareTitle, body: [{ text: COMPARE_HEAD, color: 'ice' }, ...BACKGROUNDS.map((b) => compareRow(b)), '', SKILL_IDS.map((id) => `${TXT.skillShort[id]} ${TXT.skills[id]}`).join(', ')] });
+      await ui.pause({ title: S.compareTitle, body: [{ text: COMPARE_HEAD, color: 'ice' }, ...BACKGROUNDS.map((b) => compareRow(b)), '', ...SKILL_IDS.map((id) => `${TXT.skillShort[id]} ${SKILL_DISPLAY[id].name} (${SKILL_DISPLAY[id].plain})`)] });
       continue;
     }
     const bg = BACKGROUNDS[i];
@@ -51,7 +51,7 @@ async function personSetup(ui: UI, who: string, name: string): Promise<PersonSet
   const bg = BACKGROUNDS.find((b) => b.id === background)!;
   const person: PersonSetup = { name, background };
   if (bg.pickFocus) {
-    const f = await ui.menu({ title: S.focusAsk, body: [] }, [{ label: S.focusEngineering }, { label: S.focusProduct }]);
+    const f = await ui.menu({ title: S.focusAsk, body: [] }, [{ label: withPlain(SKILL_DISPLAY.engineering) }, { label: withPlain(SKILL_DISPLAY.product) }]);
     person.focus = f === 0 ? 'engineering' : 'product';
   }
   return person;
@@ -59,7 +59,7 @@ async function personSetup(ui: UI, who: string, name: string): Promise<PersonSet
 
 /** Walk the player through the whole setup. Returns the game setup and the UI-only extras. */
 export async function runSetup(ui: UI, seed: number): Promise<{ setup: GameSetup; meta: Meta }> {
-  await ui.pause({ title: S.recruitTitle, art: 'quay', body: S.recruit.map((t) => t) });
+  await ui.pause({ title: WANTED_AD.headline, art: 'quay', body: [...WANTED_AD.lines, '', { text: WANTED_AD.apply, color: 'amber' }] });
   const founderName = (await ui.ask({ body: [] }, { label: S.yourName, initial: S.defaultFounder, maxLength: 20 })) || S.defaultFounder;
   const founder = await personSetup(ui, S.whoAreYou, founderName);
 

@@ -1,8 +1,8 @@
 /** Outfitting the ship: the price list, quantities, morale supplies (perks), trading, friends and family. */
-import { PERKS, STORE_ITEMS } from '../../content';
+import { PERKS, STORE_ITEMS, SUPPLY_DISPLAY } from '../../content';
 import { headcount, itemPrice, perkMonthlyCost } from '../../engine';
 import type { GameState, PerkId, StoreItem, SupplyKey } from '../../engine';
-import { nameOf, textOf } from '../display';
+import { nameOf, namedPlain } from '../display';
 import { kv, money, pct } from '../format';
 import type { Line } from '../layout';
 import { TXT } from '../text';
@@ -20,7 +20,7 @@ export function holding(state: GameState, key: SupplyKey): string {
 export function priceLines(state: GameState): Line[] {
   const lines: Line[] = [kv(TXT.labels.cash, money(state.cash), 'amber'), S.priceHint(state.priceIndex)];
   for (const key of ['equipment', 'cloud', 'marketing', 'repair'] as SupplyKey[]) {
-    lines.push(kv(TXT.supplyNames[key], holding(state, key), 'white'));
+    lines.push(kv(SUPPLY_DISPLAY[key].name, holding(state, key), 'white'));
   }
   return lines;
 }
@@ -49,7 +49,7 @@ export async function perksScreen(g: Game): Promise<void> {
     const i = await g.ui.menu({ title: S.perksTitle, body }, items(labels), { cancel: PERKS.length });
     if (i === PERKS.length) break;
     chosen = togglePerk(chosen, PERKS[i].id);
-    note = `${nameOf(PERKS[i])}: ${textOf(PERKS[i])}`;
+    note = `${namedPlain(PERKS[i])}: ${PERKS[i].text}`;
   }
   const changed = chosen.length !== g.state.perks.length || chosen.some((p) => !g.state.perks.includes(p));
   if (!changed) return;
@@ -60,7 +60,7 @@ export async function perksScreen(g: Game): Promise<void> {
 async function itemScreen(g: Game, it: StoreItem): Promise<string> {
   const s = g.state;
   const price = itemPrice(s, it.id);
-  const body: Line[] = [textOf(it), '', kv(TXT.labels.cash, money(s.cash), 'amber'), kv(S.priceEach, money(price), 'white'), kv(TXT.supplyNames[it.category], holding(s, it.category), 'white')];
+  const body: Line[] = [it.text, ...(it.plain ? [{ text: it.plain, color: 'ice' as const }] : []), '', kv(TXT.labels.cash, money(s.cash), 'amber'), kv(S.priceEach, money(price), 'white'), kv(SUPPLY_DISPLAY[it.category].name, holding(s, it.category), 'white')];
   const c = await g.ui.menu({ title: nameOf(it), body }, items([S.buy, S.sell, TXT.back]), { cancel: 2 });
   if (c === 2) return '';
   const q = Number(await g.ui.ask({ title: nameOf(it), body }, { label: c === 0 ? S.howManyBuy : S.howManySell, initial: '1', numeric: true, maxLength: 3 }));
@@ -111,17 +111,17 @@ const SUPPLY_KEYS: SupplyKey[] = ['equipment', 'cloud', 'marketing', 'repair'];
 /** Swap one supply for another. */
 export async function tradeScreen(g: Game): Promise<void> {
   const body = priceLines(g.state);
-  const from = await g.ui.menu({ title: TXT.tradeTitle, body: [...body, '', TXT.tradeFrom] }, items([...SUPPLY_KEYS.map((k) => TXT.supplyNames[k]), TXT.back]), { cancel: SUPPLY_KEYS.length });
+  const from = await g.ui.menu({ title: TXT.tradeTitle, body: [...body, '', TXT.tradeFrom] }, items([...SUPPLY_KEYS.map((k) => SUPPLY_DISPLAY[k].name), TXT.back]), { cancel: SUPPLY_KEYS.length });
   if (from === SUPPLY_KEYS.length) return;
   const rest = SUPPLY_KEYS.filter((k) => k !== SUPPLY_KEYS[from]);
-  const to = await g.ui.menu({ title: TXT.tradeTitle, body: [TXT.tradeTo] }, items([...rest.map((k) => TXT.supplyNames[k]), TXT.back]), { cancel: rest.length });
+  const to = await g.ui.menu({ title: TXT.tradeTitle, body: [TXT.tradeTo] }, items([...rest.map((k) => SUPPLY_DISPLAY[k].name), TXT.back]), { cancel: rest.length });
   if (to === rest.length) return;
-  const amount = Number(await g.ui.ask({ title: TXT.tradeTitle, body: [TXT.tradeHow(TXT.supplyNames[SUPPLY_KEYS[from]])] }, { label: S.dollars, initial: '1000', numeric: true, maxLength: 7 }));
+  const amount = Number(await g.ui.ask({ title: TXT.tradeTitle, body: [TXT.tradeHow(SUPPLY_DISPLAY[SUPPLY_KEYS[from]].name)] }, { label: S.dollars, initial: '1000', numeric: true, maxLength: 7 }));
   if (!(amount > 0)) return;
   const r = act(g, { type: 'trade', from: SUPPLY_KEYS[from], to: rest[to], amount });
   const e = r.log.find((l) => l.type === 'traded');
   if (r.ok && e?.type === 'traded') {
-    await g.ui.pause({ body: [TXT.tradeDone(money(e.amount), TXT.supplyNames[e.from], money(e.got), TXT.supplyNames[e.to])] });
+    await g.ui.pause({ body: [TXT.tradeDone(money(e.amount), SUPPLY_DISPLAY[e.from].name, money(e.got), SUPPLY_DISPLAY[e.to].name)] });
   } else {
     await g.ui.pause({ body: [rejectedText(r.log)] });
   }

@@ -1,9 +1,9 @@
 /** Landmarks, the three kinds of outpost, ice crossings and forks. */
-import { ADVICE, LANDMARK_BY_ID } from '../../content';
+import { ADVICE, FORT_OPTION_DISPLAY, LANDMARK_BY_ID, RIVER_METHOD_DISPLAY, STOP_KIND_DISPLAY } from '../../content';
 import { check, fortOptions, moneyOf, riverOptions } from '../../engine';
 import type { FortOption, Landmark } from '../../engine';
 import { artKeyFor } from '../art';
-import { nameOf, textOf } from '../display';
+import { nameOf, withPlain } from '../display';
 import { kv, money, weeks } from '../format';
 import type { Line, MenuItem } from '../layout';
 import { TXT } from '../text';
@@ -18,7 +18,7 @@ const S = TXT.stop;
 async function arrival(g: Game, l: Landmark): Promise<void> {
   if (g.arrivedAt === l.id) return;
   g.arrivedAt = l.id;
-  await g.ui.pause({ title: nameOf(l), art: artKeyFor(l.picture, l.kind), body: [textOf(l)] });
+  await g.ui.pause({ title: nameOf(l), art: artKeyFor(l.picture, l.kind), body: [l.text, ...(l.plain ? ['', { text: l.plain, color: 'ice' as const }] : [])] });
 }
 
 type StopChoice = FortOption | 'supplies' | 'advice' | 'hire' | 'perks' | 'pitch' | 'talk' | 'stores' | 'continue';
@@ -28,13 +28,13 @@ export function stopMenu(g: Pick<Game, 'state'>): { title: string; body: Line[];
   const s = g.state;
   const l = LANDMARK_BY_ID[s.stop!.landmarkId];
   const entries: [StopChoice, string][] = [];
-  for (const o of fortOptions(s)) entries.push([o, `${TXT.fort[o].label}. ${TXT.fort[o].text}`]);
+  for (const o of fortOptions(s)) entries.push([o, withPlain(FORT_OPTION_DISPLAY[o])]);
   entries.push(['supplies', S.supplies]);
   if (l.kind.startsWith('fort-') && !s.stop!.advised && (ADVICE[l.kind]?.length ?? 0) > 0) entries.push(['advice', S.advice]);
   if (s.hiringOpen) entries.push(['hire', S.hire]);
   entries.push(['perks', S.perks], ['pitch', S.pitch], ['talk', S.talk], ['stores', S.stores], ['continue', S.continue]);
   const m = moneyOf(s);
-  const kindLine = S.kind[l.kind];
+  const kindLine = l.kind.startsWith('fort-') ? withPlain(STOP_KIND_DISPLAY[l.kind]) : undefined;
   const body: Line[] = [...(kindLine ? [kindLine] : []), kv(TXT.labels.cash, money(s.cash), 'amber'), kv(TXT.labels.runway, weeks(m.runwayWeeks), 'white'), '', S.here];
   return { title: nameOf(l), body, items: items(entries.map((e) => e[1])), ids: entries.map((e) => e[0]) };
 }
@@ -79,7 +79,7 @@ export async function landmarkScreen(g: Game): Promise<void> {
       const r = act(g, { type: 'fort', option: id });
       const e = r.log.find((x) => x.type === 'fort');
       const lines: Line[] = r.ok ? [e?.type === 'fort' && e.success ? TXT.fortResult.yes : TXT.fortResult.no, ...describe(r.log)] : [rejectedText(r.log)];
-      await message(g, TXT.fort[id].label, lines);
+      await message(g, FORT_OPTION_DISPLAY[id].name, lines);
     }
   }
 }
@@ -90,10 +90,10 @@ export async function riverScreen(g: Game): Promise<void> {
   await arrival(g, l);
   const opts = riverOptions(s);
   const entries: MenuItem[] = opts.map((o) => {
-    const m = TXT.river.methods[o.method];
+    const m = RIVER_METHOD_DISPLAY[o.method];
     const bits = [o.cost > 0 ? TXT.river.cost(money(o.cost)) : TXT.river.free];
     if (o.method !== 'wait') bits.push(TXT.river.chance(Math.round(o.failChance * 100)));
-    return { label: `${m.label}. ${m.text} (${bits.join('; ')})`, disabled: !o.affordable };
+    return { label: `${m.name}. ${m.plain} (${bits.join('; ')})`, disabled: !o.affordable };
   });
   const body: Line[] = [kv(TXT.labels.cash, money(s.cash), 'amber'), TXT.river.ask];
   const i = await g.ui.menu({ title: nameOf(l), body }, entries);

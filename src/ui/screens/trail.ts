@@ -1,5 +1,20 @@
 /** The weekly screen and what hangs off it: stores report, map, pace, rations, rest, pitches, talking and hiring. */
-import { HIRE_TEMPLATES, LANDMARKS, PERK_BY_ID } from '../../content';
+import {
+  BURN_DISPLAY,
+  HEALTH_DISPLAY,
+  HIRE_KIND_DISPLAY,
+  HIRE_TEMPLATES,
+  LANDMARKS,
+  PACE_DISPLAY,
+  PERK_BY_ID,
+  PITCH_DISPLAY,
+  ROLE_DISPLAY,
+  ROUND_DISPLAY,
+  SUPPLY_DISPLAY,
+  WEATHER_DISPLAY,
+  WORDS,
+  rationLine,
+} from '../../content';
 import {
   T,
   availableRounds,
@@ -14,9 +29,9 @@ import {
   nextLandmark,
   weeklyCosts,
 } from '../../engine';
-import type { BurnRate, GameState, HireKind, LogEntry, Pace, PitchKind, RoundKind } from '../../engine';
+import type { BurnRate, GameState, LogEntry, Pace, Person, PitchKind, RoundKind } from '../../engine';
 import { stripKey } from '../art';
-import { nameOf } from '../display';
+import { nameOf, withPlain } from '../display';
 import { bar, dateWords, kv, money, pct, weeks } from '../format';
 import type { Line, MenuItem, Seg, View } from '../layout';
 import { TXT } from '../text';
@@ -29,6 +44,12 @@ const S = TXT.trail;
 export type TrailChoice = 'travel' | 'stores' | 'map' | 'pace' | 'rations' | 'perks' | 'rest' | 'trade' | 'pitch' | 'talk' | 'hire' | 'leave';
 
 export const date = (g: Pick<Game, 'meta'>, state: GameState): string => dateWords(state.week, g.meta.startQuarter, T.weeksPerQuarter);
+
+/** "Alex, Expedition leader: Good": a person, their role in expedition words and their spirits. */
+export function personRow(p: Person): string {
+  const role = p.role === 'hire' && p.hireKind ? HIRE_KIND_DISPLAY[p.hireKind].name : ROLE_DISPLAY[p.role].name;
+  return TXT.talk.row(p.name, role, HEALTH_DISPLAY[healthWord(p.morale)].name);
+}
 
 /** The weekly menu: a strip of picture, a few facts, the choices. Pure. */
 export function trailView(g: Pick<Game, 'meta' | 'news' | 'state'>): { view: View; items: MenuItem[]; ids: TrailChoice[] } {
@@ -44,7 +65,8 @@ export function trailView(g: Pick<Game, 'meta' | 'news' | 'state'>): { view: Vie
   ];
   const body: Line[] = [cashRow];
   body.push(next ? `${TXT.labels.next}: ${nameOf(next)}, ${Math.round(distanceToNext(s))} ${TXT.labels.points}` : S.stuck);
-  body.push(`${TXT.weather[s.weather].name}. ${TXT.rations[s.burn].name}. ${TXT.pace[s.pace].name}.`);
+  body.push(`${WEATHER_DISPLAY[s.weather].name}. ${PACE_DISPLAY[s.pace].name}.`);
+  body.push(rationLine(s.burn, m.burnPerWeek));
   for (const n of g.news) body.push({ text: n, color: 'ice' });
   const entries: [TrailChoice, string][] = [
     ['travel', S.travel],
@@ -75,20 +97,21 @@ export function storesView(g: Pick<Game, 'meta' | 'state'>): View {
   const L = TXT.labels;
   const body: Line[] = [];
   body.push(kv(L.company, s.companyName, 'amber'));
-  body.push(kv(L.conditions, TXT.weather[s.weather].name, 'white'));
-  body.push({ text: TXT.weather[s.weather].text, color: 'ice' });
-  body.push(kv(L.pace, TXT.pace[s.pace].name, 'white'));
-  body.push(kv(L.rations, TXT.rations[s.burn].name, 'white'));
+  body.push(kv(L.conditions, WEATHER_DISPLAY[s.weather].name, 'white'));
+  body.push({ text: WEATHER_DISPLAY[s.weather].plain, color: 'ice' });
+  body.push(kv(L.pace, PACE_DISPLAY[s.pace].name, 'white'));
+  body.push({ text: PACE_DISPLAY[s.pace].plain, color: 'ice' });
+  body.push(rationLine(s.burn, m.burnPerWeek));
+  body.push({ text: BURN_DISPLAY[s.burn].plain, color: 'ice' });
   body.push('');
   body.push(kv(L.cash, money(s.cash), 'amber'));
   body.push(kv(L.burn, money(m.burnPerWeek), 'white'));
   body.push(kv(L.revenue, money(m.revenuePerWeek), 'white'));
   body.push(kv(L.runway, weeks(m.runwayWeeks), m.runwayWeeks < T.lowRunwayStress ? 'orange' : 'green'));
   body.push('');
-  body.push(kv(TXT.supplyNames.equipment, pct(s.supplies.equipment), 'white'));
-  body.push(kv(TXT.supplyNames.cloud, money(s.supplies.cloud), 'white'));
-  body.push(kv(TXT.supplyNames.marketing, money(s.supplies.marketing), 'white'));
-  body.push(kv(TXT.supplyNames.repair, money(s.supplies.repair), 'white'));
+  for (const k of ['equipment', 'cloud', 'marketing', 'repair'] as const) {
+    body.push(kv(SUPPLY_DISPLAY[k].name, k === 'equipment' ? pct(s.supplies[k]) : money(s.supplies[k]), 'white'));
+  }
   body.push(kv(L.perks, s.perks.length === 0 ? L.none : String(s.perks.length), 'white'));
   if (s.perks.length > 0) body.push({ text: s.perks.map((p) => nameOf(PERK_BY_ID[p])).join(', '), color: 'ice', indent: 2 });
   body.push('');
@@ -102,12 +125,12 @@ export function storesView(g: Pick<Game, 'meta' | 'state'>): View {
   body.push(kv(L.progress, `${bar(s.traction, T.trailLength, 14)} ${pct((s.traction / T.trailLength) * 100)}`, 'green'));
   if (next) body.push(kv(L.next, `${Math.round(distanceToNext(s))} ${L.points}`, 'white'), { text: nameOf(next), color: 'amber' });
   body.push('');
-  body.push({ text: TXT.talk.title, color: 'amber' });
+  body.push({ text: WORDS.team.name, color: 'amber' });
   for (const p of s.team.filter((x) => x.active)) {
-    body.push({ text: TXT.talk.row(p.name, p.title, TXT.health[healthWord(p.morale)]), color: p.morale < 35 ? 'orange' : 'white', indent: 2 });
+    body.push({ text: personRow(p), color: p.morale < 35 ? 'orange' : 'white', indent: 2 });
   }
   const staff = Object.entries(s.staff).filter(([, n]) => n > 0);
-  if (staff.length > 0) body.push({ text: staff.map(([k, n]) => `${n} ${TXT.hireKinds[k as HireKind]}`).join(', '), color: 'ice', indent: 2 });
+  if (staff.length > 0) body.push({ text: staff.map(([k, n]) => `${n} ${HIRE_KIND_DISPLAY[k as keyof typeof HIRE_KIND_DISPLAY].name}`).join(', '), color: 'ice', indent: 2 });
   return { title: S.statusTitle, body };
 }
 
@@ -129,13 +152,13 @@ function weekNews(log: LogEntry[]): string[] {
   const news: string[] = [];
   const wk = [...log].reverse().find((e) => e.type === 'week');
   if (wk?.type === 'week') news.push(S.last(Math.round(wk.tractionGain), money(wk.revenue), money(wk.costs)));
-  for (const e of log) if (e.type === 'weather') news.push(TXT.weekNews.weather(TXT.weather[e.from].name, TXT.weather[e.to].name));
+  for (const e of log) if (e.type === 'weather') news.push(TXT.weekNews.weather(WEATHER_DISPLAY[e.from].name, WEATHER_DISPLAY[e.to].name));
   return news;
 }
 
 export async function paceScreen(g: Game): Promise<void> {
   const paces: Pace[] = ['sustainable', 'crunch', 'death-march'];
-  const labels = paces.map((p) => `${TXT.pace[p].name}${p === g.state.pace ? ' *' : ''}. ${TXT.pace[p].text}`);
+  const labels = paces.map((p) => `${PACE_DISPLAY[p].name}${p === g.state.pace ? ' *' : ''}. ${PACE_DISPLAY[p].plain}`);
   const i = await g.ui.menu({ title: TXT.paceTitle, body: [TXT.paceAsk] }, items([...labels, TXT.back]), { cancel: paces.length, initial: paces.indexOf(g.state.pace) });
   if (i < paces.length) act(g, { type: 'setPace', pace: paces[i] });
 }
@@ -144,7 +167,7 @@ export async function rationsScreen(g: Game): Promise<void> {
   const burns: BurnRate[] = ['lavish', 'normal', 'lean'];
   const labels = burns.map((b) => {
     const cost = weeklyCosts({ ...g.state, burn: b }).total;
-    return `${TXT.rations[b].name}${b === g.state.burn ? ' *' : ''}: ${money(cost)} a week. ${TXT.rations[b].text}`;
+    return `${rationLine(b, cost)}${b === g.state.burn ? ' *' : ''}. ${BURN_DISPLAY[b].plain}`;
   });
   const i = await g.ui.menu({ title: TXT.rationsTitle, body: [TXT.rationsAsk] }, items([...labels, TXT.back]), { cancel: burns.length, initial: burns.indexOf(g.state.burn) });
   if (i < burns.length) act(g, { type: 'setBurn', burn: burns[i] });
@@ -164,13 +187,13 @@ export function describe(log: LogEntry[]): Line[] {
         if (e.capped) out.push({ text: TXT.pitch.capped, color: 'ice' });
         break;
       case 'round-closed':
-        out.push({ text: TXT.logSentences.roundClosed(TXT.pitch.rounds[e.round], money(e.amount), `${Math.round(e.dilution * 10) / 10}%`), color: 'green' });
+        out.push({ text: TXT.logSentences.roundClosed(ROUND_DISPLAY[e.round].name, money(e.amount), `${Math.round(e.dilution * 10) / 10}%`), color: 'green' });
         break;
       case 'hired':
-        out.push({ text: TXT.talk.hired(TXT.hireKinds[e.kind]), color: 'green' });
+        out.push({ text: TXT.talk.hired(HIRE_KIND_DISPLAY[e.kind].name), color: 'green' });
         break;
       case 'hire-failed':
-        out.push({ text: TXT.talk.hireFailed(TXT.hireKinds[e.kind]), color: 'orange' });
+        out.push({ text: TXT.talk.hireFailed(HIRE_KIND_DISPLAY[e.kind].name), color: 'orange' });
         break;
     }
   }
@@ -188,11 +211,11 @@ export async function pitchScreen(g: Game): Promise<void> {
   const checks = kinds.map((k) => canPitch(g.state, k));
   const body: Line[] = [TXT.pitch.ask];
   checks.forEach((c, i) => {
-    if (!c.ok) body.push({ text: `${i === 0 ? TXT.pitch.investor : TXT.pitch.enterprise}: ${TXT.pitch.reasons[c.reason ?? 'phase'] ?? ''}`, color: 'violet' });
+    if (!c.ok) body.push({ text: `${PITCH_DISPLAY[kinds[i]].name}: ${TXT.pitch.reasons[c.reason ?? 'phase'] ?? ''}`, color: 'violet' });
   });
   const labels: MenuItem[] = [
-    { label: TXT.pitch.investor, disabled: !checks[0].ok },
-    { label: TXT.pitch.enterprise, disabled: !checks[1].ok },
+    { label: withPlain(PITCH_DISPLAY.investor), disabled: !checks[0].ok },
+    { label: withPlain(PITCH_DISPLAY.enterprise), disabled: !checks[1].ok },
     { label: TXT.back },
   ];
   const k = await g.ui.menu({ title: TXT.pitch.title, body }, labels, { cancel: 2 });
@@ -201,7 +224,7 @@ export async function pitchScreen(g: Game): Promise<void> {
   let round: RoundKind | undefined;
   if (kind === 'investor') {
     const rounds = availableRounds(g.state);
-    const r = await g.ui.menu({ title: TXT.pitch.title, body: [TXT.pitch.roundAsk] }, items([...rounds.map((x) => TXT.pitch.rounds[x]), TXT.back]), { cancel: rounds.length });
+    const r = await g.ui.menu({ title: TXT.pitch.title, body: [TXT.pitch.roundAsk] }, items([...rounds.map((x) => withPlain(ROUND_DISPLAY[x])), TXT.back]), { cancel: rounds.length });
     if (r === rounds.length) return;
     round = rounds[r];
     if (!canPitch(g.state, 'investor', round).ok) return;
@@ -225,7 +248,7 @@ export async function pitchScreen(g: Game): Promise<void> {
 
 export async function talkScreen(g: Game): Promise<void> {
   const people = g.state.team.filter((p) => p.active);
-  const labels = people.map((p) => TXT.talk.row(p.name, p.title, TXT.health[healthWord(p.morale)]));
+  const labels = people.map(personRow);
   const i = await g.ui.menu({ title: TXT.talk.title, body: [TXT.talk.ask] }, items([...labels, TXT.back]), { cancel: people.length });
   if (i === people.length) return;
   const r = act(g, { type: 'talk', personId: people[i].id });
@@ -235,7 +258,7 @@ export async function talkScreen(g: Game): Promise<void> {
 
 export async function hireScreen(g: Game, source: 'open' | 'board' | 'crowd' = 'open'): Promise<void> {
   const s = g.state;
-  const labels = HIRE_TEMPLATES.map((h) => `${h.title}: ${TXT.talk.fee(money(hireFee(s, h.kind, source)))}, ${TXT.talk.chance(Math.round(hireChance(s, source) * 100))}`);
+  const labels = HIRE_TEMPLATES.map((h) => `${withPlain(HIRE_KIND_DISPLAY[h.kind])}: ${TXT.talk.fee(money(hireFee(s, h.kind, source)))}, ${TXT.talk.chance(Math.round(hireChance(s, source) * 100))}`);
   const body: Line[] = [TXT.talk.hireAsk, kv(TXT.labels.cash, money(s.cash), 'amber'), kv(TXT.labels.team, String(headcount(s)), 'white')];
   const i = await g.ui.menu({ title: TXT.talk.hireTitle, body }, items([...labels, TXT.back]), { cancel: HIRE_TEMPLATES.length });
   if (i === HIRE_TEMPLATES.length) return;
