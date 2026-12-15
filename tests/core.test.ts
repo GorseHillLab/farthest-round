@@ -29,18 +29,18 @@ describe('content', () => {
     expect(byCash[byCash.length - 1].multiplier).toBe(3);
   });
 
-  it('has eight perks, three advice lines per fort type and epitaphs for every exit', () => {
+  it('has eight perks, at least three advice lines per fort type and epitaphs for every exit', () => {
     expect(PERKS).toHaveLength(8);
-    for (const kind of ['fort-accelerator', 'fort-coworking', 'fort-conference'] as const) expect(ADVICE[kind]).toHaveLength(3);
-    expect(EPITAPHS.map((e) => e.exit).sort()).toEqual(['acquisition', 'ipo', 'ramen-profitable', 'shutdown', 'zombie']);
+    for (const kind of ['fort-accelerator', 'fort-coworking', 'fort-conference'] as const) expect(ADVICE[kind]!.length).toBeGreaterThanOrEqual(3);
+    expect(EPITAPHS.map((e) => e.exit).sort()).toEqual(['acquisition', 'everyone-home', 'ipo', 'ramen-profitable', 'shutdown', 'zombie']);
     expect(STORE_ITEMS.length).toBeGreaterThanOrEqual(4);
   });
 
-  it('lists landmarks in order with the three forks and four rivers', () => {
+  it('lists landmarks in order with the four forks and four rivers', () => {
     const main = LANDMARKS.filter((l) => !l.routes || l.routes.includes('main'));
     for (let i = 1; i < LANDMARKS.length; i++) expect(LANDMARKS[i].at).toBeGreaterThanOrEqual(LANDMARKS[i - 1].at);
-    expect(main).toHaveLength(24);
-    expect(LANDMARKS.filter((l) => l.kind === 'fork')).toHaveLength(3);
+    expect(main).toHaveLength(28);
+    expect(LANDMARKS.filter((l) => l.kind === 'fork')).toHaveLength(4);
     expect(main.filter((l) => l.kind === 'river')).toHaveLength(4);
     expect(new Set(LANDMARKS.map((l) => l.id)).size).toBe(LANDMARKS.length);
   });

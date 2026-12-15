@@ -54,7 +54,7 @@ function main(): void {
   }
 
   if (!args.quiet) {
-    console.log(`Silicon Trail balance: ${all.length} runs (${args.runs} per strategy x background x team size)\n`);
+    console.log(`Farthest Round balance: ${all.length} runs (${args.runs} per strategy x background x team size)\n`);
     console.log('Per strategy');
     console.log('strategy        exit%   score(avg)  weeks  endings');
     for (const strat of strategies) {
