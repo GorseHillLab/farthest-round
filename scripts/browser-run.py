@@ -95,8 +95,8 @@ class Bot:
             return self.find(items, 'Begin the voyage')
         if 'What was your background' in text:
             return self.background
-        if title.startswith('Be a') or self.find(items, r'^Be a '):
-            return self.find(items, r'^Be a ')
+        if self.find(items, r'^Choose: '):
+            return self.find(items, r'^Choose: ')
         if 'How many cofounders' in text:
             return self.cofounders + 1
         if 'How will the ship be owned' in text:

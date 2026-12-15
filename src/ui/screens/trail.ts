@@ -64,7 +64,7 @@ export function trailView(g: Pick<Game, 'meta' | 'news' | 'state'>): { view: Vie
     { t: weeks(m.runwayWeeks), c: low ? 'orange' : 'white' },
   ];
   const body: Line[] = [cashRow];
-  body.push(next ? `${TXT.labels.next}: ${nameOf(next)}, ${Math.round(distanceToNext(s))} ${TXT.labels.points}` : S.stuck);
+  body.push(next ? `${TXT.labels.nextShort}: ${nameOf(next)}, ${Math.round(distanceToNext(s))} ${TXT.labels.points}` : S.stuck);
   body.push(`${WEATHER_DISPLAY[s.weather].name}. ${PACE_DISPLAY[s.pace].name}.`);
   body.push(rationLine(s.burn, m.burnPerWeek));
   for (const n of g.news) body.push({ text: n, color: 'ice' });
@@ -158,7 +158,7 @@ function weekNews(log: LogEntry[]): string[] {
 
 export async function paceScreen(g: Game): Promise<void> {
   const paces: Pace[] = ['sustainable', 'crunch', 'death-march'];
-  const labels = paces.map((p) => `${PACE_DISPLAY[p].name}${p === g.state.pace ? ' *' : ''}. ${PACE_DISPLAY[p].plain}`);
+  const labels = paces.map((p) => `${PACE_DISPLAY[p].name}${p === g.state.pace ? ' (current)' : ''}. ${PACE_DISPLAY[p].plain}`);
   const i = await g.ui.menu({ title: TXT.paceTitle, body: [TXT.paceAsk] }, items([...labels, TXT.back]), { cancel: paces.length, initial: paces.indexOf(g.state.pace) });
   if (i < paces.length) act(g, { type: 'setPace', pace: paces[i] });
 }
@@ -167,7 +167,7 @@ export async function rationsScreen(g: Game): Promise<void> {
   const burns: BurnRate[] = ['lavish', 'normal', 'lean'];
   const labels = burns.map((b) => {
     const cost = weeklyCosts({ ...g.state, burn: b }).total;
-    return `${rationLine(b, cost)}${b === g.state.burn ? ' *' : ''}. ${BURN_DISPLAY[b].plain}`;
+    return `${rationLine(b, cost)}${b === g.state.burn ? ' (current)' : ''}. ${BURN_DISPLAY[b].plain}`;
   });
   const i = await g.ui.menu({ title: TXT.rationsTitle, body: [TXT.rationsAsk] }, items([...labels, TXT.back]), { cancel: burns.length, initial: burns.indexOf(g.state.burn) });
   if (i < burns.length) act(g, { type: 'setBurn', burn: burns[i] });

@@ -35,13 +35,17 @@ Number keys choose (menus of ten or more items wait 0.7 s for a second digit, or
 
 ## Checking it in a real browser
 ```
-npx tsx scripts/make-saves.ts > /tmp/saves.json        # saved voyages at a river, a fork, an outpost, a pitch, an ending...
-uv run --with playwright==1.62.0 python scripts/browser-run.py --viewport desktop --cofounders 1 --out /tmp/shots
-uv run --with playwright==1.62.0 python scripts/browser-run.py --viewport phone --taps --out /tmp/shots
-uv run --with playwright==1.62.0 python scripts/tour.py --saves /tmp/saves.json --out /tmp/tour
-uv run --with pillow python scripts/pick-shots.py /tmp/shots /tmp/tour docs/screenshots
+npm run build
+uv run --with playwright==1.62.0 python scripts/subpath-check.py                 # dist/ served under /farthest-round/: files and the font load, no other requests
+python3 -m http.server 4173 -d /tmp/site                                        # with dist copied to /tmp/site/farthest-round
+npx tsx scripts/make-saves.ts > /tmp/saves.json                                 # saved voyages at a river, a fork, an outpost, a pitch, each ending...
+uv run --with playwright==1.62.0 python scripts/browser-run.py --url http://localhost:4173/farthest-round/ --viewport desktop --background 1 --cofounders 2 --out /tmp/shots/full
+uv run --with playwright==1.62.0 python scripts/browser-run.py --url http://localhost:4173/farthest-round/ --viewport phone --taps --reduced --out /tmp/shots/phone
+uv run --with playwright==1.62.0 python scripts/tour.py --saves /tmp/saves.json --url http://localhost:4173/farthest-round/ --out /tmp/shots/tour
+uv run --with playwright==1.62.0 python scripts/pitches.py --saves /tmp/saves.json --url http://localhost:4173/farthest-round/ --out /tmp/pitches
+uv run --with pillow python scripts/pick-shots.py /tmp/shots/full /tmp/shots/phone /tmp/shots/tour /tmp/pitches /tmp/verify/gallery.png docs/screenshots
 ```
-`browser-run.py` plays a whole voyage from the title screen to an ending by reading the live region, as a screen-reader user would. Screenshots are in `docs/screenshots/`.
+`browser-run.py` plays a whole voyage from the title screen by reading the live region, as a screen-reader user would (keyboard, or `--taps` for the on-screen buttons, `--reduced` for reduced motion). `pitches.py` plays both mini-games at both sizes, with random taps on the canvas. Screenshots are in `docs/screenshots/`.
 
 ## Known gaps and workarounds
 - The engine has no start quarter; the quarter chosen at setup only changes the season words in the date (kept in the save's `meta`).
