@@ -4,3 +4,4 @@ coverage/
 .claude/worktrees/
 *.log
 __pycache__/
+audio-previews/
