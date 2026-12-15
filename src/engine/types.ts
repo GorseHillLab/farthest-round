@@ -28,6 +28,7 @@ export type BackgroundId =
   | 'employee-five'
   | 'veteran'
   | 'immigrant-founder'
+  | 'student'
   | 'dropout';
 
 /** Work pace: faster traction, worse morale, more bugs and tech debt. */

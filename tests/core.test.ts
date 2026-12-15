@@ -11,8 +11,8 @@ import type { Action, GameState } from '../src/engine';
 import { autoAction, autoPlay, trailGame, withState } from './util';
 
 describe('content', () => {
-  it('has the fourteen backgrounds with skills 0..5 and kind data', () => {
-    expect(BACKGROUNDS).toHaveLength(14);
+  it('has the fifteen backgrounds with skills 0..5 and kind data', () => {
+    expect(BACKGROUNDS).toHaveLength(15);
     for (const b of BACKGROUNDS) {
       for (const v of Object.values(b.skills)) {
         expect(v).toBeGreaterThanOrEqual(0);

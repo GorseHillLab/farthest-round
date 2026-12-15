@@ -1,5 +1,5 @@
 /**
- * The fourteen founder backgrounds (design table). Starting cash trades against the score
+ * The fifteen founder backgrounds (design table). Starting cash trades against the score
  * multiplier: a poorer start, a bigger multiplier. All numbers are first guesses tuned by the
  * balance bots (docs/balance.md). Every description is kind: nobody is the butt of a joke.
  */
@@ -184,6 +184,18 @@ export const BACKGROUNDS: Background[] = [
     quirk: 'Visa and paperwork events; a strong global network.',
     mods: mods({ moraleResilience: 0.8, visaRisk: 2 }),
     traits: ['visa'],
+  },
+  {
+    id: 'student',
+    name: 'College student',
+    description: 'Building it between lectures, with a campus full of first users and a professor who answers email.',
+    startingCash: 25_000,
+    multiplier: 2.5,
+    skills: skills(2, 2, 1, 1, 2),
+    network: 2,
+    quirk: 'Cheap to run, with a campus of first users; classes take some of your hours.',
+    mods: mods({ burn: 0.8, customerGrowth: 1.1, shipSpeed: 0.92 }),
+    traits: [],
   },
   {
     id: 'dropout',

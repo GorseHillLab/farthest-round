@@ -89,6 +89,7 @@ five skills (Engineering, Product, Sales, Finance and Operations, Design and Cra
 | Startup employee #5 | $60,000 | x2 | Operations, Product | Has seen it all, including how it ends |
 | Veteran | $60,000 | x1.8 | Operations, Leadership | Team morale holds under pressure; unfamiliar with the startup world |
 | Immigrant founder | $40,000 | x2.1 | Resilience, Engineering | Visa and paperwork events; a strong global network |
+| College student | $25,000 | x2.5 | Engineering, Product, Design and Craft | Cheap to run, with a campus of first users; classes take some of your hours |
 | College dropout, no money | $10,000 | x3 | Engineering or Product (pick one) | The hardest start; the biggest score |
 Numbers are a first guess for the balance bots to tune. Keep every description kind: no background is a joke at someone's expense.
 

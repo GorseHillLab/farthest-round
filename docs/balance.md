@@ -101,76 +101,90 @@ How sensible runs end, by team size (count, median week, median furthest point)
 ```
 Per strategy
 strategy        exit%   crew%   score(avg)  weeks  endings
-careful          36.9%    0.0%     4559618    100  shutdown:199 acquisition:181 zombie:110
-balanced         26.7%    0.0%     3646823     87  shutdown:305 acquisition:131 zombie:54
-reckless          0.0%    0.0%       39924     11  shutdown:490
-perk-heavy       31.6%    0.0%     3777325     86  shutdown:281 acquisition:155 zombie:54
-perk-free        16.1%    0.0%     2299592     93  shutdown:306 zombie:105 acquisition:79
-hires-early      14.5%    0.0%     2408622     79  shutdown:409 acquisition:71 zombie:10
-always-pitches   34.9%    0.0%     4343833     91  shutdown:257 acquisition:171 zombie:62
-bootstrapper      0.2%    0.0%       84334     37  shutdown:474 zombie:15 acquisition:1
-crew-first        5.5%   10.2%     2363568    100  shutdown:284 zombie:129 everyone-home:50 acquisition:16 ipo:11
-long-haul         6.9%    1.0%     1292349     83  shutdown:406 zombie:45 acquisition:18 ipo:16 everyone-home:5
+careful          36.0%    0.0%     4471231    100  shutdown:214 acquisition:189 zombie:122
+balanced         24.6%    0.0%     3207723     88  shutdown:349 acquisition:129 zombie:47
+reckless          0.0%    0.0%       39677     11  shutdown:525
+perk-heavy       28.0%    0.0%     3379258     84  shutdown:319 acquisition:147 zombie:59
+perk-free        13.3%    0.0%     2039549     92  shutdown:340 zombie:115 acquisition:70
+hires-early      13.9%    0.0%     2658564     79  shutdown:448 acquisition:73 zombie:4
+always-pitches   29.3%    0.0%     3690815     91  shutdown:294 acquisition:154 zombie:77
+bootstrapper      0.6%    0.0%       75365     36  shutdown:518 zombie:4 acquisition:3
+crew-first        5.3%    8.8%     2450809    101  shutdown:285 zombie:166 everyone-home:46 ipo:17 acquisition:11
+long-haul         7.4%    2.1%     1615931     87  shutdown:414 zombie:61 acquisition:21 ipo:18 everyone-home:11
 
 Per team size (sensible bots: careful, balanced, perk-heavy, hires-early, always-pitches, crew-first)
 founders  runs  exit%*  crew%**  furthest(med/p90)  first stop(wk)  ended<wk20  weeks(med)  choices/wk
-    1      588   7.3%    0.0%        995 / 1280           8        0.7%         128      1.94
-    2      588  22.0%    1.0%        960 / 1320           7        1.5%          98      2.03
-    3      588  38.2%    6.1%       1050 / 1326           6        2.4%          91      2.11
-    4      588  40.4%   22.4%       1050 / 1327           6        1.2%          83      2.14
-    5      588  36.7%   21.4%        974 / 1329           6        2.6%          76      2.13
+    1      630   6.9%    0.0%        980 / 1280           8        0.3%         128      1.94
+    2      630  21.1%    0.0%        956 / 1320           7        1.6%         103      2.02
+    3      630  33.0%    6.7%        997 / 1325           6        1.6%          90      2.10
+    4      630  36.6%   21.0%       1050 / 1331           6        1.7%          85      2.13
+    5      630  34.3%   16.2%        823 / 1326           6        2.5%          71      2.13
   * money exits among the five bots that sell; ** "Everyone comes home" among the crew-first bot.
 
 How sensible runs end, by team size (count, median week, median furthest point)
-1 founder   shutdown/out-of-cash 278 (wk 105, 795); zombie/out-of-time 274 (wk 130, 1104); acquisition/offer-accepted 29 (wk 124, 1320); acquisition/event-sale 7 (wk 80, 638)
-2 founders  shutdown/out-of-cash 298 (wk 88, 784); acquisition/offer-accepted 102 (wk 119, 1320); zombie/out-of-time 101 (wk 130, 1258); shutdown/no-team 80 (wk 71, 590); acquisition/event-sale 6 (wk 91, 822); everyone-home/whole-crew-home 1 (wk 128, 2000)
-3 founders  shutdown/out-of-cash 361 (wk 76, 793); acquisition/offer-accepted 178 (wk 103, 1320); zombie/out-of-time 24 (wk 130, 1816); acquisition/event-sale 9 (wk 67, 533); everyone-home/whole-crew-home 6 (wk 119, 2000); shutdown/no-team 5 (wk 64, 590); acquisition/end-of-trail-sale 4 (wk 120, 2000); ipo/ipo-bell 1 (wk 110, 2000)
-4 founders  shutdown/out-of-cash 344 (wk 64, 660); acquisition/offer-accepted 190 (wk 98, 1320); everyone-home/whole-crew-home 22 (wk 121, 2000); zombie/out-of-time 15 (wk 130, 1893); acquisition/event-sale 8 (wk 66, 800); acquisition/end-of-trail-sale 5 (wk 124, 2000); ipo/ipo-bell 4 (wk 116, 2012)
-5 founders  shutdown/out-of-cash 369 (wk 55, 542); acquisition/offer-accepted 179 (wk 93, 1320); everyone-home/whole-crew-home 21 (wk 120, 2000); acquisition/end-of-trail-sale 7 (wk 123, 2000); ipo/ipo-bell 6 (wk 119, 2000); zombie/out-of-time 5 (wk 130, 1827); acquisition/event-sale 1 (wk 41, 450)
+1 founder   shutdown/out-of-cash 300 (wk 105, 799); zombie/out-of-time 294 (wk 130, 1095); acquisition/offer-accepted 28 (wk 122, 1320); acquisition/event-sale 8 (wk 114, 1100)
+2 founders  shutdown/out-of-cash 321 (wk 88, 768); zombie/out-of-time 127 (wk 130, 1235); acquisition/offer-accepted 102 (wk 119, 1320); shutdown/no-team 71 (wk 71, 590); acquisition/event-sale 9 (wk 80, 681)
+3 founders  shutdown/out-of-cash 410 (wk 77, 770); acquisition/offer-accepted 171 (wk 107, 1320); zombie/out-of-time 29 (wk 130, 1761); shutdown/no-team 8 (wk 67, 590); everyone-home/whole-crew-home 7 (wk 116, 2000); acquisition/event-sale 2 (wk 55, 473); acquisition/end-of-trail-sale 2 (wk 129, 2000); ipo/ipo-bell 1 (wk 121, 2000)
+4 founders  shutdown/out-of-cash 388 (wk 67, 706); acquisition/offer-accepted 189 (wk 98, 1320); everyone-home/whole-crew-home 22 (wk 121, 2000); zombie/out-of-time 19 (wk 130, 1833); acquisition/end-of-trail-sale 5 (wk 115, 2000); ipo/ipo-bell 4 (wk 124, 2000); acquisition/event-sale 3 (wk 60, 660)
+5 founders  shutdown/out-of-cash 411 (wk 56, 565); acquisition/offer-accepted 178 (wk 94, 1320); everyone-home/whole-crew-home 17 (wk 115, 2000); ipo/ipo-bell 12 (wk 116, 2000); zombie/out-of-time 6 (wk 130, 1964); acquisition/end-of-trail-sale 4 (wk 125, 2000); acquisition/event-sale 2 (wk 80, 995)
 
 Average score by ending (all bots)
-ipo                  27 runs    15000962
-acquisition         823 runs    11937707
+ipo                  35 runs    15881035
+acquisition         797 runs    12023256
 ramen-profitable      0 runs           0
-everyone-home        55 runs     8408377
-zombie              584 runs     1993293
-shutdown           3411 runs       88986
+everyone-home        57 runs     9591244
+zombie              655 runs     2117049
+shutdown           3706 runs       89974
+
+Departure reasons per strategy
+careful         founder-breakup:78 big-company:76 visa-personal:31 poached:25
+balanced        founder-breakup:69 big-company:50 visa-personal:44 poached:25
+reckless        burnout:501 visa-personal:5
+perk-heavy      founder-breakup:69 big-company:32 visa-personal:28 poached:10
+perk-free       poached:203 big-company:198 founder-breakup:63 visa-personal:32 burnout:3
+hires-early     founder-breakup:67 big-company:38 visa-personal:27 poached:18 burnout:2
+always-pitches  founder-breakup:68 big-company:52 visa-personal:26 poached:18
+bootstrapper    founder-breakup:16 visa-personal:10 big-company:6 poached:1
+crew-first      visa-personal:43 big-company:18 poached:15 burnout:1
+long-haul       founder-breakup:82 big-company:60 visa-personal:42 poached:21 burnout:2
 
 Per background (sensible bots, all sizes)
 background                          mult  exit%*  crew%   score(avg)  weeks  furthest(med)
-Venture capitalist's kid             x1.0   50.9%    2.4%     4301785    104      1320
-Serial founder (one exit)            x1.2   58.9%    4.8%     6822990    101      1320
-Ex-Big Tech engineer                 x1.3   36.6%    2.4%     2378086     90      1110
-Consultant (ex-big firm)             x1.4   37.1%    1.4%     4365720    100      1165
-MBA from a famous school             x1.5   47.4%    2.4%     6130054    102      1276
-Domain expert (nurse, farmer, forest x1.8   21.7%    0.5%     2613266     88       808
-Academic researcher (PhD)            x1.8   14.3%    0.0%     1720145     81       685
-Sales leader turned founder          x1.8   27.4%    0.5%     3547748     92       964
-Product designer                     x2.0   21.1%    1.4%     2540771     84       921
-Bootcamp graduate                    x2.2   15.4%    1.0%     1654382     83       750
-Startup employee #5                  x2.0   14.9%    1.4%     2389709     84       776
-Veteran                              x1.8    9.7%    1.0%     1030304     81       736
-Immigrant founder                    x2.1   18.9%    2.9%     3044798     87       980
-College dropout, no money            x3.0   30.9%    1.9%     6693085     92       986
+Venture capitalist's kid             x1.0   48.0%    1.0%     4239976    105      1320
+Serial founder (one exit)            x1.2   59.4%    4.8%     6820407    103      1320
+Ex-Big Tech engineer                 x1.3   32.0%    1.9%     1972123     91      1097
+Consultant (ex-big firm)             x1.4   38.9%    2.9%     4495826    101      1165
+MBA from a famous school             x1.5   34.9%    4.3%     4682352     99      1126
+Domain expert (nurse, farmer, forest x1.8   14.3%    0.0%     2213772     84       730
+Academic researcher (PhD)            x1.8   14.9%    0.0%     1607749     81       750
+Sales leader turned founder          x1.8   21.7%    0.0%     2631562     92       953
+Product designer                     x2.0   21.1%    0.5%     2357830     85       929
+Bootcamp graduate                    x2.2   16.6%    2.4%     2375562     87       851
+Startup employee #5                  x2.0   17.1%    1.4%     2237692     82       789
+Veteran                              x1.8    9.1%    1.0%     1255696     80       706
+Immigrant founder                    x2.1   18.9%    1.4%     2632484     85       880
+College student                      x2.5   18.3%    0.5%     3278728     90       833
+College dropout, no money            x3.0   30.3%    0.0%     6844240     94      1016
 
 Exit rate by background and team size (sellers)
 background                               1f     2f     3f     4f     5f
-Venture capitalist's kid               0.0%  37.1%  80.0%  80.0%  57.1%
-Serial founder (one exit)             45.7%  51.4%  62.9%  68.6%  65.7%
-Ex-Big Tech engineer                  17.1%  57.1%  34.3%  45.7%  28.6%
-Consultant (ex-big firm)               0.0%  22.9%  54.3%  57.1%  51.4%
-MBA from a famous school               5.7%  37.1%  48.6%  77.1%  68.6%
-Domain expert (nurse, farmer, forest   0.0%   8.6%  40.0%  20.0%  40.0%
-Academic researcher (PhD)              0.0%  22.9%  11.4%  14.3%  22.9%
-Sales leader turned founder            2.9%   5.7%  45.7%  42.9%  40.0%
-Product designer                       5.7%  25.7%  25.7%  28.6%  20.0%
-Bootcamp graduate                      2.9%   2.9%  20.0%  22.9%  28.6%
-Startup employee #5                    5.7%  11.4%  14.3%  17.1%  25.7%
-Veteran                                2.9%   0.0%  11.4%  25.7%   8.6%
-Immigrant founder                     11.4%   8.6%  40.0%  22.9%  11.4%
-College dropout, no money              2.9%  17.1%  45.7%  42.9%  45.7%
+Venture capitalist's kid               0.0%  37.1%  71.4%  65.7%  65.7%
+Serial founder (one exit)             48.6%  51.4%  68.6%  65.7%  62.9%
+Ex-Big Tech engineer                  28.6%  51.4%  31.4%  25.7%  22.9%
+Consultant (ex-big firm)               0.0%  22.9%  48.6%  68.6%  54.3%
+MBA from a famous school               2.9%  28.6%  51.4%  51.4%  40.0%
+Domain expert (nurse, farmer, forest   2.9%   5.7%  20.0%  14.3%  28.6%
+Academic researcher (PhD)              2.9%  20.0%  17.1%  14.3%  20.0%
+Sales leader turned founder            0.0%  17.1%  25.7%  40.0%  25.7%
+Product designer                       5.7%  17.1%  22.9%  34.3%  25.7%
+Bootcamp graduate                      2.9%   5.7%  17.1%  31.4%  25.7%
+Startup employee #5                    2.9%  20.0%  17.1%  22.9%  22.9%
+Veteran                                0.0%   2.9%   2.9%  20.0%  20.0%
+Immigrant founder                      5.7%   8.6%  28.6%  22.9%  28.6%
+College student                        0.0%   0.0%  25.7%  31.4%  34.3%
+College dropout, no money              0.0%  28.6%  45.7%  40.0%  37.1%
 
-Reckless bot: 99% of runs end before week 20, 0.0% money exits.
+Reckless bot: 100% of runs end before week 20, 0.0% money exits.
 ```
 
 ## Known quirks
