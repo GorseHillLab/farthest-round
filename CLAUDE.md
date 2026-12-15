@@ -9,6 +9,7 @@ This file is public. It holds no personal details.
 - **Invented people and companies only.** No real living person, employer, investor, company, product or place of work in any text, example or test. The one exception is short, factual
   history of the polar expeditions the theme draws on (the Endurance expedition, the ship Discovery): real events and places only as plain facts, and never an invented quote attributed to a real person. Satire aims at
   situations, never at a group of people. Every background is described kindly.
+- **No personal names, not even in decisions.** Never write the maintainer's name or quote what they said in any file, doc, test or commit message of this repo. Record decisions as "Decided 12-15: ...".
 - No secrets, no personal details, no machine paths, no emails, no tracking, no analytics, no network calls from the game. Saves stay in the browser.
 
 ## How we build
