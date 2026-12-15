@@ -39,6 +39,14 @@ def choose(page, pattern: str):
     raise SystemExit(f'no menu item matching {pattern!r} in {page.text_content("#live")!r}')
 
 
+def settle(page):
+    """Wait for the typewriter to finish (ENTER during the reveal only completes the text)."""
+    try:
+        page.wait_for_function("document.getElementById('game')?.dataset.settled !== 'no'", timeout=3000)
+    except Exception:
+        pass
+
+
 def kind(page):
     return page.get_attribute('#controls', 'data-kind')
 
@@ -99,7 +107,7 @@ def main() -> int:
             page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
             page.on('request', lambda r: requests.append(r.url))
             page.goto(args.url)
-            page.wait_for_selector('#controls[data-kind]')
+            page.wait_for_selector('#controls[data-kind]', state='attached')
             page.keyboard.press('1')  # carry on with the saved voyage
             page.wait_for_timeout(300)
             rng = random.Random(args.seed)
@@ -112,12 +120,14 @@ def main() -> int:
                 if 'Which round' in (page.text_content('#live') or ''):
                     choose(page, r'.')
                     page.wait_for_timeout(150)
+                settle(page)
                 page.keyboard.press('Enter')  # "The room is waiting"
                 after = play(page, out, f'{vp}-{which}', vp == 'phone', rng)
                 page.wait_for_timeout(300)
                 # result screens, then back at the weekly menu
                 for _ in range(8):
                     if kind(page) == 'pause':
+                        settle(page)
                         page.screenshot(path=str(out / f'{vp}-{which}-4-outcome.png'))
                         page.keyboard.press('Enter')
                         page.wait_for_timeout(200)

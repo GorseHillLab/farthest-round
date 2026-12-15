@@ -89,7 +89,7 @@ export function createEnterpriseScene(params: PitchParams): Scene {
         rect(ctx, cx - 21 + Math.round(42 * (FAVOUR / 100)), 67, 1, 9, PALETTE.white);
         if (!p.unlocked) {
           const gate = GATE[p.role]!;
-          text(ctx, "waits for", cx, 76, PALETTE.ice, 13, "center", 50);
+          text(ctx, "after", cx, 76, PALETTE.ice, 13, "center", 50);
           text(ctx, ROLE_LABEL[gate].toLowerCase(), cx, 85, PALETTE.ice, 13, "center", 50);
         } else if (p.mood >= FAVOUR) {
           text(ctx, "IN FAVOUR", cx, 78, PALETTE.green, 14, "center", 50);

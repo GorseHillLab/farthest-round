@@ -468,9 +468,11 @@ export function boat(g: Gfx, x: number, water: number, len = 26, opts: { sail?: 
 export function hut(g: Gfx, x: number, ground: number, w = 40, opts: { smoke?: boolean; bg?: Color } = {}): void {
   const h = Math.round(w * 0.36);
   const roof = Math.round(w * 0.32);
-  // walls (dark timber with plank lines)
-  g.rect(x, ground - h, w, h, 'black');
-  for (let j = ground - h + 2; j < ground; j += 3) g.rect(x + 1, j, w - 2, 1, 'deepBlue');
+  // walls: warm timber with dark plank lines, the end wall in shade
+  g.rect(x, ground - h, w, h, 'orange');
+  for (let j = ground - h + 2; j < ground; j += 3) g.rect(x, j, w, 1, 'black');
+  g.rect(x, ground - h, 2, h, 'amber');
+  g.rect(x + w - 2, ground - h, 2, h, 'black');
   // roof: snow-covered, lit side and eave shadow
   g.poly(
     [
@@ -489,6 +491,9 @@ export function hut(g: Gfx, x: number, ground: number, w = 40, opts: { smoke?: b
     'ice',
   );
   g.rect(x - 4, ground - h, w + 8, 1, 'black');
+  // the roof's ridge lines, so the snow on it stands off the snow behind
+  g.line(x - 4, ground - h - 1, x + w / 2, ground - h - roof - 1, 'deepBlue');
+  g.line(x + w / 2, ground - h - roof - 1, x + w + 4, ground - h - 1, 'deepBlue');
   // window with warm light, flickering
   const lit = g.t === 0 || Math.sin(g.t * 7) + Math.sin(g.t * 11.3) > -1.4;
   g.rect(x + w * 0.62, ground - h + 3, 7, 5, lit ? 'amber' : 'orange');

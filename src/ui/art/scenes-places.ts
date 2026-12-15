@@ -4,7 +4,7 @@ import type { Gfx } from './gfx';
 import type { Scene } from './scenes';
 import { bob } from './scenes-sea';
 import { across } from './scenes-travel';
-import { berg, bird, boat, crates, crowd, dog, figure, glitter, hut, lantern, peaks, penguin, person, sea, ship, sky, sledgeTeam, smoke, snowfall, snowfield, stars, sun, tent } from './kit';
+import { SHIP_SMALL, berg, bird, boat, crates, crowd, dog, figure, glitter, hut, lantern, peaks, penguin, person, sea, ship, sky, sledgeTeam, smoke, snowfall, snowfield, stars, sun, tent } from './kit';
 
 /** A row of town buildings in silhouette with lit windows. */
 function town(g: Gfx, x0: number, x1: number, ground: number, seed: number, body: 'black' | 'deepBlue' = 'black'): void {
@@ -59,7 +59,11 @@ export const homePort: Scene = (g) => {
   ship(g, 176, 88 + bob(g, 1, 0.5), { scale: 0.95, sails: 'bare', lamps: true, rig: 'black' });
   // the quay: stone with a lit edge, bollards, crates, lamps, people
   g.rect(0, 88, 130, 32, 'deepBlue');
-  g.dither(0, 96, 130, 24, 'deepBlue', 'black', 6);
+  for (let j = 94; j < 120; j += 6) {
+    g.rect(0, j, 130, 1, 'black');
+    for (let i = (j % 12) * 2; i < 130; i += 24) g.rect(i, j, 1, 6, 'black');
+  }
+  g.rect(130, 88, 2, 32, 'black');
   g.rect(0, 88, 130, 1, 'amber');
   g.rect(0, 89, 130, 1, 'white');
   for (const bx of [30, 96]) g.rect(bx, 85, 3, 3, 'black');
@@ -131,8 +135,8 @@ export const articles: Scene = (g) => {
   // the lamp: a warm pool of light
   const lx = 140;
   const flick = g.t ? Math.round(Math.sin(g.t * 7) + Math.sin(g.t * 13)) : 0;
-  g.ellipse(lx, 70, 120 + flick, 44, mix('black', 'orange', 3));
-  g.ellipse(lx, 70, 80 + flick, 30, mix('black', 'amber', 4));
+  g.ellipse(lx, 66, 110 + flick, 40, mix('black', 'deepBlue', 6));
+  g.ellipse(lx, 66, 70 + flick, 26, 'deepBlue');
   g.line(lx, 0, lx, 20, 'amber');
   g.poly([[lx - 7, 20], [lx + 7, 20], [lx + 4, 30], [lx - 4, 30]], 'black');
   g.rect(lx - 3, 23, 7, 6, 'amber');
@@ -142,7 +146,9 @@ export const articles: Scene = (g) => {
     const f = flip ? -1 : 1;
     g.ellipse(x, 62, 7, 8, 'white');
     g.rect(x - 7, 54, 15, 5, 'black');
-    g.ellipse(x + 3 * f, 63, 3, 4, mix('white', 'amber', 8));
+    g.ellipse(x + 3 * f, 63, 3, 4, 'ice');
+    g.px(x - 2 + 4 * f, 61, 'black');
+    g.px(x + 1 + 4 * f, 61, 'black');
     g.poly([[x - 16, 120], [x - 14, 74], [x, 68], [x + 14, 74], [x + 20 * f, 96], [x + 16, 120]], coat);
     g.rect(x - 2, 70, 5, 4, 'white');
   };
@@ -279,7 +285,11 @@ export const dinnerHall: Scene = (g) => {
   for (const px of [52, 196]) {
     g.rect(px, 14, 32, 40, 'amber');
     g.rect(px + 2, 16, 28, 36, 'black');
-    g.ellipse(px + 16, 30, 6, 8, mix('white', 'amber', 6));
+    g.ellipse(px + 16, 30, 6, 8, 'white');
+    g.ellipse(px + 19, 31, 3, 6, 'ice');
+    g.rect(px + 10, 21, 13, 4, 'black');
+    g.px(px + 13, 29, 'black');
+    g.px(px + 18, 29, 'black');
     g.poly([[px + 4, 52], [px + 8, 40], [px + 24, 40], [px + 28, 52]], 'deepBlue');
     g.rect(px + 14, 41, 5, 4, 'white');
   }
@@ -301,7 +311,8 @@ export const dinnerHall: Scene = (g) => {
     const half = 22 + i * 12;
     for (const side of [-1, 1]) {
       const dx = 140 + side * (half + 8);
-      g.ellipse(dx, y - 6, 3 + i * 0.6, 4 + i * 0.6, mix('white', 'amber', 6));
+      g.ellipse(dx, y - 6, 3 + i * 0.6, 4 + i * 0.6, 'white');
+      g.rect(dx - 3 - i * 0.6, y - 11 - i * 0.6, 7 + i * 1.2, 2 + i * 0.4, i % 2 ? 'black' : 'amber');
       g.poly([[dx - 6 - i, y + 14], [dx - 5, y - 2], [dx + 5, y - 2], [dx + 6 + i, y + 14]], i % 2 ? 'black' : 'violet');
       g.rect(dx - 1, y - 2, 3, 3, 'white');
     }
@@ -311,7 +322,7 @@ export const dinnerHall: Scene = (g) => {
     const on = !g.t || Math.sin(g.t * 9 + i * 2) > -0.6;
     g.px(cx, y - 6, on ? 'amber' : 'orange');
     g.px(cx, y - 7, on ? 'white' : 'amber');
-    g.rect(cx - 3 - i, y + 2, 7 + i * 2, 1, mix('white', 'amber', 6));
+    g.rect(cx - 3 - i, y + 2, 7 + i * 2, 1, 'ice');
   }
 };
 
@@ -392,7 +403,11 @@ export const storeCounter: Scene = (g) => {
   }
   // the storekeeper behind the counter, apron and all
   const kx = 150;
-  g.ellipse(kx, 50, 6, 7, mix('white', 'amber', 6));
+  g.ellipse(kx, 50, 6, 7, 'white');
+  g.ellipse(kx + 3, 51, 3, 5, 'ice');
+  g.px(kx - 3, 49, 'black');
+  g.px(kx + 1, 49, 'black');
+  g.rect(kx - 3, 54, 6, 1, 'black');
   g.rect(kx - 6, 42, 13, 3, 'black');
   g.ellipse(kx + 2, 52, 2, 2, 'white');
   g.poly([[kx - 16, 92], [kx - 13, 60], [kx, 57], [kx + 13, 60], [kx + 16, 92]], 'black');
@@ -400,7 +415,7 @@ export const storeCounter: Scene = (g) => {
   g.rect(kx - 6, 64, 13, 1, 'ice');
   // the lantern hanging over the counter
   const flick = g.t ? Math.round(Math.sin(g.t * 6) * 2) : 0;
-  g.ellipse(96, 40, 40 + flick, 26, mix('deepBlue', 'amber', 3));
+  g.ellipse(96, 40, 34 + flick, 22, mix('deepBlue', 'amber', 2));
   g.line(96, 0, 96, 30, 'black');
   g.rect(92, 30, 9, 10, 'black');
   g.rect(93, 32, 7, 7, 'amber');
@@ -430,14 +445,14 @@ export const signpost: Scene = (g) => {
     { x: 40, h: 36, w: 90 },
     { x: 96, h: 24, w: 60 },
   ]);
-  sea(g, 62, { y1: 70 });
-  ship(g, 232, 66, { scale: 0.4, sails: 'reefed' });
-  snowfield(g, 70, 17);
+  sea(g, 62, { y1: 76 });
+  g.sprite(SHIP_SMALL, 222, 60);
+  snowfield(g, 76, 17);
   // the two tracks: one to the mountains, one to the sea
   for (let i = 0; i < 14; i++) {
     const u = i / 14;
-    g.rect(140 - u * 90, 116 - u * 44, 3 - u * 2, 1, 'ice');
-    g.rect(146 + u * 90, 116 - u * 44, 3 - u * 2, 1, 'ice');
+    g.rect(140 - u * 90, 116 - u * 38, 4 - u * 2, 2, 'deepBlue');
+    g.rect(146 + u * 90, 116 - u * 38, 4 - u * 2, 2, 'deepBlue');
   }
   // the post with its two arms
   g.rect(138, 40, 4, 72, 'black');

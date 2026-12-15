@@ -60,7 +60,7 @@ export interface InvestorState {
   done: boolean;
 }
 
-export const bannerWidth = (text: string): number => Math.min(160, Math.round(14 + text.length * 5.4));
+export const bannerWidth = (text: string): number => Math.min(230, 12 + text.length * 6);
 
 /** The whole round's questions, fixed by the params and seed. */
 export function generateQuestions(p: PitchParams): Question[] {
