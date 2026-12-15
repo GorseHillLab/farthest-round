@@ -187,6 +187,10 @@ body {
   flex: 1;
 }
 
+#controls .choices.two .btn {
+  padding: 6px 6px;
+}
+
 #controls .choices.two {
   display: grid;
   grid-template-columns: 1fr 1fr;

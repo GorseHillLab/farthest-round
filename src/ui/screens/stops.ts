@@ -96,7 +96,7 @@ export async function riverScreen(g: Game): Promise<void> {
     return { label: `${m.name} (${m.plain}): ${bits.join('; ')}`, disabled: !o.affordable };
   });
   const body: Line[] = [kv(TXT.labels.cash, money(s.cash), 'amber'), TXT.river.ask];
-  const i = await g.ui.menu({ title: nameOf(l), body }, entries);
+  const i = await g.ui.menu({ title: nameOf(l), art: artKeyFor(l.picture, l.kind), mode: 'strip', body }, entries);
   const method = opts[i].method;
   const r = act(g, { type: 'cross', method });
   if (!r.ok) {
@@ -117,7 +117,7 @@ export async function forkScreen(g: Game): Promise<void> {
     const ok = check(s, o.requires);
     return { label: `${o.label}. ${o.text}${ok ? '' : ` (${TXT.fork.needs})`}`, disabled: !ok };
   });
-  const i = await g.ui.menu({ title: nameOf(l), body: [TXT.fork.ask] }, entries);
+  const i = await g.ui.menu({ title: nameOf(l), art: artKeyFor(l.picture, l.kind), mode: 'strip', body: [TXT.fork.ask] }, entries);
   const r = act(g, { type: 'chooseFork', option: opts[i].id });
   if (!r.ok) await message(g, undefined, [rejectedText(r.log)]);
 }

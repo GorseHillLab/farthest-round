@@ -70,6 +70,8 @@ export interface View {
   columns?: 1 | 2;
   /** The picture already shows the title (the title screen): no name plate. */
   hideTitle?: boolean;
+  /** Force a layout: 'strip' keeps a slice of the picture over a long choice list. */
+  mode?: Mode;
 }
 
 export interface MenuItem {
@@ -105,6 +107,7 @@ export const titleOnPlate = (view: View): boolean => !!view.title && (!!view.hid
 
 /** The layout a view starts in. */
 export function primaryMode(view: View): Mode {
+  if (view.mode) return view.mode;
   const art = artSpec(view.art);
   if (view.status || (art && art.rows !== undefined && art.rows <= 6)) return 'travel';
   if (art) return 'scene';
@@ -142,6 +145,9 @@ export interface Geometry {
   /** Screen y of the first text row, and the rows inside the box (the prompt is the last). */
   textY: number;
   rows: number;
+  /** Pixels from one row of text to the next (8, more when a page has room to breathe), and the prompt's row. */
+  lineH: number;
+  promptY: number;
   status?: { y: number; rows: Row[] };
 }
 
@@ -151,8 +157,19 @@ const interior = (y0: number, y1: number): number => Math.floor((y1 - y0 - 2 * B
 export const STRIP_FOCUS: Record<string, number> = {};
 const DEFAULT_FOCUS = 44;
 
-/** The geometry of a page. `rowsUsed` sizes the caption box of a scene. */
+/**
+ * The geometry of a page holding `rowsUsed` rows of text. The prompt sits on the bottom row of the box; a page with
+ * room to spare spaces its rows out a little (up to 10 pixels), a full page keeps them 8 apart.
+ */
 export function geometry(view: View, mode: Mode, rowsUsed = 0): Geometry {
+  const geo = baseGeometry(view, mode, rowsUsed);
+  const promptY = geo.box.y1 - BOX_PAD - LINE_H;
+  let lineH = LINE_H;
+  if (rowsUsed > 0 && rowsUsed < geo.rows) lineH = Math.max(LINE_H, Math.min(10, Math.floor((promptY - geo.textY) / (rowsUsed + 1))));
+  return { ...geo, lineH, promptY };
+}
+
+function baseGeometry(view: View, mode: Mode, rowsUsed: number): Omit<Geometry, 'lineH' | 'promptY'> {
   const art = artSpec(view.art);
   const plate = titleOnPlate(view);
   const top = plate ? BOX_PAD : 0;
@@ -160,7 +177,10 @@ export function geometry(view: View, mode: Mode, rowsUsed = 0): Geometry {
     case 'scene': {
       // a blank row between the text and the prompt when there is room
       const n = Math.max(SCENE_ROWS_MIN, Math.min(SCENE_ROWS_MAX, rowsUsed + 2));
-      const y0 = SCREEN_H - (n * LINE_H + 2 * BOX_PAD);
+      // a short caption gets 9-pixel lines when they still fit the tallest caption box
+      const roomy = rowsUsed > 0 && (rowsUsed + 2) * 9 <= SCENE_ROWS_MAX * LINE_H;
+      const inner = roomy ? Math.max(SCENE_ROWS_MIN * LINE_H, (rowsUsed + 2) * 9) : n * LINE_H;
+      const y0 = SCREEN_H - (inner + 2 * BOX_PAD);
       return { mode, art: art && { spec: art, y: 0, h: PICTURE_H, srcY: 0 }, box: { x0: 0, y0, x1: SCREEN_W, y1: SCREEN_H }, plate, textY: y0 + BOX_PAD, rows: n };
     }
     case 'strip': {

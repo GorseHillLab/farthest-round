@@ -63,7 +63,9 @@ export class Controls {
   /** Columns of label text that fit a button `share` of the panel wide. */
   private cols(share = 1): number {
     const w = this.root.clientWidth || 320;
-    return Math.floor((w * share - 28) / (GLYPH_W * LABEL_PX));
+    const dpr = window.devicePixelRatio || 1;
+    const px = Math.max(1, Math.round(LABEL_PX * dpr)) / dpr;
+    return Math.floor((w * share - (share < 1 ? 22 : 28)) / (GLYPH_W * px));
   }
 
   private button(label: string, cmd: Cmd, cls = '', opts: { aria?: string; cols?: number; color?: string } = {}): HTMLButtonElement {

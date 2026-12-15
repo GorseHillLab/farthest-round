@@ -549,8 +549,9 @@ export const logPage: Scene = (g) => {
     const y = 52;
     g.poly([[x, y + 40], [x, y + 10], [x + 4, y + 3], [x + 14, y], [x + 24, y + 3], [x + 28, y + 10], [x + 28, y + 40]], 'ice');
     g.poly([[x + 16, y + 1], [x + 24, y + 3], [x + 28, y + 10], [x + 28, y + 40], [x + 18, y + 40]], mix('ice', 'deepBlue', 6));
-    g.rect(x + 12, y + 8, 4, 14, 'deepBlue');
-    g.rect(x + 8, y + 12, 12, 3, 'deepBlue');
+    // a little pennant carved on each stone: a voyage remembered
+    g.rect(x + 9, y + 7, 1, 15, 'deepBlue');
+    g.poly([[x + 10, y + 7], [x + 20, y + 10], [x + 10, y + 13]], 'orange');
     for (let l = 0; l < 3; l++) g.rect(x + 5, y + 26 + l * 4, 18, 1, 'deepBlue');
     g.rect(x - 4, y + 40, 36, 2, 'green');
   }

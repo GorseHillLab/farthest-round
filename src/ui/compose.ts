@@ -129,12 +129,12 @@ export function compose(px: Pixels, f: Frame, look: Look = STILL): Geometry {
   let left = look.reveal;
   f.rows.forEach((row, i) => {
     if (i >= geo.rows - 1) return;
-    drawRow(g, row, geo.textY + i * LINE_H, f.highlight, left);
+    drawRow(g, row, geo.textY + i * geo.lineH, f.highlight, left);
     left -= rowLength(row);
   });
   const done = left >= 0;
   if (done) {
-    const py = geo.textY + (geo.rows - 1) * LINE_H;
+    const py = geo.promptY;
     drawRow(g, { segs: f.prompt }, py, undefined, Infinity);
     if (f.cursor && look.cursorOn) {
       const len = f.prompt.reduce((n, s) => n + s.t.length, 0);

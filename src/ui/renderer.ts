@@ -7,7 +7,7 @@
 import { Pixels } from './art/gfx';
 import { STILL, compose, revealLength, wipe } from './compose';
 import type { Frame } from './compose';
-import { CHAR_W, LINE_H, SCREEN_H, SCREEN_W, TEXT_COLS, artSpec } from './layout';
+import { CHAR_W, SCREEN_H, SCREEN_W, TEXT_COLS, artSpec } from './layout';
 import type { Geometry, Row } from './layout';
 
 export type { Frame };
@@ -124,7 +124,7 @@ export class Renderer {
   /** The menu item under a logical point, if any. */
   itemAt(x: number, y: number): number | undefined {
     if (!this.geo || !this.frame) return undefined;
-    const i = Math.floor((y - this.geo.textY) / LINE_H);
+    const i = Math.floor((y - this.geo.textY + 1) / this.geo.lineH);
     const row: Row | undefined = this.frame.rows[i];
     if (!row || i >= this.geo.rows - 1) return undefined;
     const col = Math.floor((x - CHAR_W) / CHAR_W);
