@@ -1,0 +1,84 @@
+/** The title menu, "Learn about the voyage", and the start of a new or saved voyage. */
+import { newGame } from '../../engine';
+import { historyText } from '../display';
+import type { Line } from '../layout';
+import type { SaveStore } from '../save';
+import { TXT } from '../text';
+import type { UI } from '../ui';
+import { items } from './common';
+import { shipLogScreen } from './end';
+import { newSession, playGame } from './game';
+import { runSetup } from './setup';
+
+export type TitleChoice = 'begin' | 'learn' | 'log' | 'continue' | 'quit';
+const ORDER: TitleChoice[] = ['begin', 'learn', 'log', 'continue', 'quit'];
+
+export async function titleMenu(ui: UI): Promise<TitleChoice> {
+  const T = TXT.title;
+  const body: Line[] = [{ text: TXT.byline, color: 'ice', center: true }, '', T.you];
+  const i = await ui.menu({ title: TXT.gameName, art: { key: 'title', rows: 10 }, body }, items([T.begin, T.learn, T.log, T.cont, T.quit]));
+  return ORDER[i];
+}
+
+export async function learnScreen(ui: UI): Promise<void> {
+  const history = historyText();
+  const paras = history.length > 0 ? history : [...TXT.learn.fallback];
+  await ui.pause({ title: TXT.learn.title, art: 'penguins', body: paras.flatMap((p) => [p, '']) });
+}
+
+export interface AppOptions {
+  ui: UI;
+  saves: SaveStore;
+  /** A fresh seed for a new voyage (the browser uses Math.random; tests pass a fixed one). */
+  seed: () => number;
+}
+
+/** Offer a saved voyage, then loop on the title screen forever (a browser tab has no real "quit"). */
+export async function runApp(app: AppOptions): Promise<void> {
+  const { ui, saves } = app;
+  const resume = async (): Promise<void> => {
+    const data = saves.load();
+    if (!data) {
+      await ui.pause({ body: [TXT.title.noSave] });
+      return;
+    }
+    await playGame(newSession(ui, saves, data.state, data.meta));
+  };
+
+  const existing = saves.load();
+  if (existing) {
+    const yes = (await ui.menu(
+      { title: TXT.save.resumeTitle, art: 'title', body: [TXT.save.resumeText(existing.state.companyName, existing.state.week), TXT.save.resumeAsk] },
+      items([TXT.save.yes, TXT.save.no]),
+      { cancel: 1 },
+    )) === 0;
+    if (yes) await resume();
+  } else if (saves.hasSave()) {
+    await ui.pause({ body: [TXT.save.broken] });
+  }
+
+  for (;;) {
+    switch (await titleMenu(ui)) {
+      case 'begin': {
+        const seed = app.seed();
+        const { setup, meta } = await runSetup(ui, seed);
+        const state = newGame(setup, seed);
+        saves.write({ state, meta });
+        await playGame(newSession(ui, saves, state, meta));
+        break;
+      }
+      case 'learn':
+        await learnScreen(ui);
+        break;
+      case 'log':
+        await shipLogScreen({ ui, saves });
+        break;
+      case 'continue':
+        await resume();
+        break;
+      case 'quit':
+        await ui.pause({ body: [TXT.title.quitText] });
+        break;
+    }
+  }
+}

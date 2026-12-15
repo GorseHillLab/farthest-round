@@ -3,10 +3,28 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Silicon Trail</title>
+    <meta name="description" content="Farthest Round: a free, open-source game about launching a startup, told as a polar expedition." />
+    <title>Farthest Round</title>
   </head>
   <body>
-    <!-- Placeholder: the screens are built against src/engine/types.ts. -->
-    <p>Silicon Trail: the engine is built; the screens are coming.</p>
+    <main id="app">
+      <div id="stage">
+        <div id="screen">
+          <canvas id="game" tabindex="0" role="img" aria-label="Farthest Round game screen"></canvas>
+        </div>
+      </div>
+      <div id="side">
+        <div id="controls" role="group" aria-label="On-screen buttons"></div>
+        <div id="footer">
+          <button type="button" id="scan" class="btn quiet small" aria-pressed="false">Scanlines</button>
+          <p id="keys">Keys: number choose, ENTER continue, arrows move, ESC back.</p>
+        </div>
+      </div>
+      <div id="live" class="sr-only" role="status" aria-live="polite"></div>
+    </main>
+    <noscript>
+      <p class="noscript">Farthest Round needs JavaScript to draw its screens. Please turn it on, or open the game in a current browser.</p>
+    </noscript>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
