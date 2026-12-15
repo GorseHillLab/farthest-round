@@ -36,5 +36,17 @@ Append a `GameEvent` to `src/content/events.ts` (the header comment there is the
 ```
 Conditions: `{ stat, op, value }`, `{ weather: [...] }`, `{ flag, set }`, `{ route }`. Effects: `cash`, `cost` (repair fund first), `morale`, `friction`, `traction`, `product`, `techDebt`, `customers`, `reputation`, `marketing`, `weather`, `flag`, `weeks`, `departure`, `dilute`, `modifier`, `openHiring`, `exit`. A landmark can force an event with `forceEvent`. `tests/core.test.ts` checks that every event has two or three choices and a lesson.
 
+## Words for the screens: `src/content/display.ts`
+Internal ids stay (`crunch`, `funding-winter`, `lean`, `big-company`). The screens never hardcode a name: they read `PACE_DISPLAY`, `BURN_DISPLAY` (rations), `WEATHER_DISPLAY`, `HEALTH_DISPLAY`, `DEPARTURE_DISPLAY` (with a `line` using `{name}`), `EXIT_DISPLAY`, `SKILL_DISPLAY`, `SUPPLY_DISPLAY` / `STORE_CATEGORY_DISPLAY`, `STOP_KIND_DISPLAY`, `RIVER_METHOD_DISPLAY`, `PITCH_DISPLAY`, `ROUND_DISPLAY`, `FORT_OPTION_DISPLAY`, `ROLE_DISPLAY`, `HIRE_KIND_DISPLAY` and `WORDS`. Each entry is `{ name, plain, line? }`: `name` is the expedition word, `plain` says what it means in startup terms. `rationLine(burn, weeklyDollars)` gives "Half rations: burn $6,400 a week". Landmarks, perks and store items keep `name` (expedition) and carry `plain` (startup meaning).
+
+## The ending "Everyone comes home"
+`ExitKind` has `'everyone-home'`. At the far shore (`resolveEnd`): a strong company plants the flag (IPO); otherwise, if `everyoneHome(state)` (nobody ever left, at least two aboard, average morale at least 45) the run ends `everyone-home` with cause `whole-crew-home`; otherwise it is acquired. `computeScore` fills `score.crew` (survivors and weeks together) and `score.health` (morale); `equityValue` is 0. `isCrewEnding(exit)` is true for it; `isSuccess` stays "money exit" only. People with morale at least 60 on a team whose perks meet the need are far less likely to leave (see docs/balance.md).
+
+## The end screen: `runFacts` and lessons
+`runFacts(state)` (engine) measures the run: runway, burn multiple, dilution, founder equity, people who left and why, perk spend, crunch weeks, product, tech debt, customers, morale, weeks together. `lessonsFor(facts, limit?)` (`src/content/lessons.ts`) returns the lesson cards that apply, worst first, each `{ id, concept, verdict, headline, explain, value }`. `HISTORY` is the short factual Endurance note for "Learn about the voyage" (pages and four leadership lessons), `WANTED_AD` is our own recruitment text for the title screen. `GameState.stats` holds the running totals (`crunchWeeks`, `deathMarchWeeks`, `perkSpend`, `burned`); `deserialize` gives old saves empty ones.
+
+## Landmarks that force an event
+`forceEvent` queues an event on arrival. An event only a landmark may fire (`ship-crushed`) has the condition `{ flag: 'forced-only', set: true }`, which never holds at random. Extra events live in `events-setbacks.ts`, `events-windfalls.ts` and `events-dilemmas.ts` and are joined in `events.ts`.
+
 ## Tuning
 Every number that sets the feel is in `src/engine/tuning.ts`. After changing numbers, run `npm run sim -- --check` and update `docs/balance.md`.
