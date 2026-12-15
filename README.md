@@ -13,9 +13,9 @@ A free, open-source game for your browser: no install, no account, no ads.</p>
 
 <p align="center"><img src="docs/media/watch.png" width="690" alt="Watch the voyage, with shanties"></p>
 
-https://github.com/user-attachments/assets/9c72c4d9-2216-4339-859f-827d20255de5
+https://github.com/user-attachments/assets/16a75dac-addf-42b4-ad43-4b91f4f4d416
 
-<p align="center"><sub>Turn the sound up: the music is chiptune arrangements of public-domain sea shanties, played live by the game.</sub></p>
+<p align="center"><sub>Turn the sound up: the tune is Spanish Ladies, from the title screen, one of the game&#39;s chiptune arrangements of public-domain sea shanties.</sub></p>
 
 ## The voyage
 

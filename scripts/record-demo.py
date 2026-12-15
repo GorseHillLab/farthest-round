@@ -4,6 +4,7 @@ scripts/browser-run.py plays, pausing on each screen so it can be read.
 
   uv run --with playwright python scripts/record-demo.py . http://127.0.0.1:PORT/farthest-round/ TAKES_DIR saves.json \
       title:play:32 store:play:18:store ...      # NAME:play:SECONDS[:SAVE]; each take lands in TAKES_DIR/NAME/take.webm
+      music:idle:90                              # the title screen left alone: its tune looping, for one soundtrack
 Then scripts/cut-demo.py joins the takes into one video.
 """
 import base64, importlib.util, json, sys, time
@@ -76,7 +77,9 @@ def run(browser, name, mode, seconds, scenario=None, cofounders=2, background=3)
     size = page.evaluate("[document.getElementById('game').width, document.getElementById('game').height]")
     page.keyboard.press('Shift')
     marks = []
-    if mode == 'sync':
+    if mode == 'idle':
+        page.wait_for_timeout(int(seconds * 1000))
+    elif mode == 'sync':
         page.wait_for_timeout(1500)
         page.keyboard.press('Enter'); page.wait_for_timeout(2500)   # past the poster to a menu
         for _ in range(6):
