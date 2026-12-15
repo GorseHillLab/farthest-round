@@ -16,7 +16,7 @@ export const LANDMARKS: Landmark[] = [
   { id: 'prototype-ridge', name: 'Prototype Ridge', kind: 'milestone', at: 140, picture: 'prototype-ridge', text: 'The first prototype stands up. It limps, but it stands.', onArrive: [{ type: 'product', amount: 6 }, { type: 'morale', amount: 4 }] },
   { id: 'first-real-user', name: 'First Real User', kind: 'milestone', at: 200, picture: 'first-user', text: 'A stranger used it on purpose and sent an email about it. A kind one, mostly.', onArrive: [{ type: 'reputation', amount: 3 }, { type: 'morale', amount: 5 }] },
   { id: 'demo-day', name: 'Demo Day', kind: 'fort-accelerator', at: 260, picture: 'accelerator', text: 'A stage, a timer and rows of people holding coffee. Mentors are in the hallway.' },
-  { id: 'product-hunt-launch', name: 'Product Hunt Launch', kind: 'milestone', at: 320, picture: 'launch', text: 'You launched. The internet looked at it for a whole afternoon.', onArrive: [{ type: 'reputation', amount: 4 }, { type: 'customers', amount: 3 }] },
+  { id: 'launch-day', name: 'The Launch Day', kind: 'milestone', at: 320, picture: 'launch', text: 'You launched in public. The internet looked at it for a whole afternoon.', onArrive: [{ type: 'reputation', amount: 4 }, { type: 'customers', amount: 3 }] },
   {
     id: 'preseed-river', name: 'The Pre-seed River', kind: 'river', at: 380, picture: 'river-preseed',
     text: 'The money you started with is running out. The far bank is a first real round. How do you get across?',
