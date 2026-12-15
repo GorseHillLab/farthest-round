@@ -28,7 +28,7 @@ export const T = {
 
   // ---- product, debt, customers
   productGainBase: 1.1,
-  productDecay: 0.06, // per week, per tech-debt point / 100
+  productDecayPerDebt: 0.01, // product quality lost per week per tech-debt point
   paceDebt: { sustainable: 0.25, crunch: 1.0, 'death-march': 2.4 } as Record<Pace, number>,
   restDebtRelief: 6,
   repairAutoSpend: 600, // dollars per week the repair fund spends to cut debt
@@ -37,7 +37,7 @@ export const T = {
   customerChurn: 0.012, // per week
   weeklyRevenuePerCustomer: 90,
   equipmentDecay: 0.6, // condition points per week
-  enterpriseWeeklyRevenue: 1800,
+  enterpriseWeeklyRevenue: 1200,
   revenueFlag: 'revenue-on', // set at First Paying Customer
 
   // ---- money
@@ -89,7 +89,7 @@ export const T = {
   breakupPerPoint: 0.004,
   visaBase: 0.0012,
   visaTrait: 5,
-  moraleRiskScale: 0.7, // risk x (1 + (50 - morale) / 100 x this) for morale under 50
+  moraleRiskScale: 0.04, // risk x (1 + (50 - morale) x this) for morale under 50
   staffRiskPerHead: 0.0035,
   leaverKeeps: 0.4, // share of a leaver's equity that stays with them
   counterCashWeeks: 14, // counter-offer in weeks of salary
@@ -184,6 +184,7 @@ export const T = {
 
   // ---- events
   eventChance: 0.34,
+  eventFreeWeeks: 4,
   gambleMin: 0.05,
   gambleMax: 0.95,
 
@@ -212,6 +213,8 @@ export const T = {
   productPoints: 1500, // x product quality (0..100)
   customerPoints: 350, // per customer
   cashPoints: 1, // per dollar left
+  shutdownScoreShare: 0.25, // a shutdown keeps this share of the non-exit points
+  zombieScoreShare: 0.6,
 
   // ---- supplies
   weeksPerMonth: 4.33,

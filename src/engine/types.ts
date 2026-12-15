@@ -364,6 +364,8 @@ export interface Person {
   traits: Trait[];
   /** Dollars per week. */
   salary: number;
+  /** After a successful counter-offer the person will not warn again until this week. */
+  settledUntil?: number;
   /** Week they joined. */
   joined: number;
   active: boolean;
@@ -416,8 +418,8 @@ export interface Offer {
   /** Percent sold (term sheet). */
   dilution: number;
   negotiated: boolean;
-  /** Phase to return to afterwards. */
-  returnTo: Phase;
+  /** True for an emergency bridge when cash ran out: declining it ends the run. */
+  forced: boolean;
 }
 
 export interface PendingDeparture {
@@ -511,8 +513,8 @@ export interface GameState {
   /** Abstract headcount beyond the five named slots, by kind. */
   staff: Record<HireKind, number>;
   nextPersonId: number;
-  /** Equity held by investors and by departed people (percent). Person equity + these = 100. */
-  capTable: { investors: number; departed: number };
+  /** Equity held by investors, and by others (departed people, advisors, abstract hires), in percent. Person equity + these = 100. */
+  capTable: { investors: number; others: number };
   rounds: RoundRecord[];
   /** Post-money of the last round (0 if none). */
   valuation: number;
@@ -611,7 +613,7 @@ export type LogEntry =
   | {
       type: 'week';
       week: number;
-      mode: 'travel' | 'rest' | 'activity';
+      mode: TickMode;
       tractionGain: number;
       revenue: number;
       costs: number;
@@ -676,5 +678,8 @@ export interface Money {
   /** Weeks of cash left at the net burn (999 if profitable). */
   runwayWeeks: number;
 }
+
+/** How a week is spent: moving on, resting, doing an activity (pitch, fort), or waiting. */
+export type TickMode = 'travel' | 'rest' | 'activity' | 'wait';
 
 export type HealthWord = 'good' | 'fair' | 'poor' | 'very poor';
