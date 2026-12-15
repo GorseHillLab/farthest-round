@@ -1,5 +1,5 @@
 /**
- * The Silicon Trail engine: `newGame`, `step` and friends. Pure: state in, new state out (the input is never
+ * The Farthest Round engine: `newGame`, `step` and friends. Pure: state in, new state out (the input is never
  * changed); all randomness comes from the seeded generator stored in the state.
  */
 import { BACKGROUND_BY_ID } from '../content/backgrounds';

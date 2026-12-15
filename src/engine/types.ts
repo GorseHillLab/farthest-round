@@ -1,5 +1,5 @@
 /**
- * Every type the Silicon Trail engine and content use. The screens build against this file.
+ * Every type the Farthest Round engine and content use. The screens build against this file.
  *
  * Rules: GameState is plain JSON (no Dates, Maps, Sets, functions, undefined-holes), so saving
  * is `JSON.stringify(state)` and resuming is `JSON.parse`. Money is whole US dollars, equity is a
@@ -63,7 +63,7 @@ export type DepartureReason =
   | 'founder-breakup'
   | 'visa-personal';
 
-export type ExitKind = 'ipo' | 'acquisition' | 'ramen-profitable' | 'zombie' | 'shutdown';
+export type ExitKind = 'ipo' | 'acquisition' | 'ramen-profitable' | 'everyone-home' | 'zombie' | 'shutdown';
 export type RoundKind = 'preseed' | 'seed' | 'series-a' | 'bridge' | 'down-round';
 export type PitchKind = 'investor' | 'enterprise';
 export type RiverMethod = 'diy' | 'hack' | 'vendor' | 'wait';
@@ -181,6 +181,8 @@ export interface Landmark {
   text: string;
   /** Key the screens use to pick the picture. */
   picture: string;
+  /** What the stop means in startup terms, in plain words (shown under the expedition name). */
+  plain?: string;
   /** Effects applied on arrival (unlocks such as hiring, strain, flags). */
   onArrive?: Effect[];
   /** Event id forced on arrival. */
@@ -191,7 +193,10 @@ export interface Landmark {
 
 export interface PerkDef {
   id: PerkId;
+  /** The expedition name (a morale supply). */
   name: string;
+  /** The startup perk it stands for, in plain words. */
+  plain?: string;
   /** One line. */
   text: string;
   /** Dollars per person per month. */
@@ -203,7 +208,10 @@ export interface PerkDef {
 export interface StoreItem {
   id: string;
   category: SupplyKey;
+  /** The expedition name. */
   name: string;
+  /** The startup item it stands for, in plain words. */
+  plain?: string;
   text: string;
   /** Base price in dollars per unit (a stop's price index multiplies it). */
   price: number;
@@ -464,6 +472,8 @@ export interface ScoreBreakdown {
   equity: number;
   /** exitValue x equity. */
   equityValue: number;
+  /** "Everyone comes home" only: points for survivors, morale and the weeks the team stayed together (0 otherwise). */
+  crew?: number;
   health: number;
   product: number;
   customers: number;

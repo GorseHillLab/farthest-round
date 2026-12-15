@@ -355,7 +355,7 @@ describe('exits: each is reachable', () => {
       cash: 9e6,
     });
     expect(step(strong, { type: 'travel' }).state.result?.exit).toBe('ipo');
-    const weak = withState(strong, { contractRevenue: 0, product: 20 });
+    const weak = withState(strong, { contractRevenue: 0, product: 20, departures: [{ week: 20, name: 'Partner 1', reason: 'poached', role: 'cofounder' }] });
     expect(step(weak, { type: 'travel' }).state.result?.exit).toBe('acquisition');
   });
 
@@ -407,7 +407,7 @@ describe('a full scripted run', () => {
     const { state, log } = autoPlay(newGame(setupOf('serial-founder', ['sales-leader']), 123));
     expect(state.phase).toBe('ended');
     expect(state.result).not.toBeNull();
-    expect(['ipo', 'acquisition', 'ramen-profitable', 'zombie', 'shutdown']).toContain(state.result!.exit);
+    expect(['ipo', 'acquisition', 'ramen-profitable', 'everyone-home', 'zombie', 'shutdown']).toContain(state.result!.exit);
     expect(state.result!.score.total).toBeGreaterThanOrEqual(0);
     expect(log.some((l) => l.type === 'exit')).toBe(true);
     expect(log.some((l) => l.type === 'arrived')).toBe(true);

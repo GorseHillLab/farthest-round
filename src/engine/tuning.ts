@@ -219,6 +219,12 @@ export const T = {
   cashPoints: 1, // per dollar left
   shutdownScoreShare: 0.25, // a shutdown keeps this share of the non-exit points
   zombieScoreShare: 0.6,
+  // "Everyone comes home": scored for the crew, not for valuation
+  crewMinPeople: 2, // a lone founder is not a crew
+  crewMinMorale: 45, // "fair" or better
+  crewSurvivorPoints: 40_000, // per person still aboard
+  crewMoralePoints: 3000, // x average morale (0..100)
+  crewWeekPoints: 1500, // per week the team stayed together
 
   // ---- supplies
   weeksPerMonth: 4.33,
