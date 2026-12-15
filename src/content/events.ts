@@ -11,14 +11,19 @@
  *    reputation, marketing, weather, flag, weeks, departure, dilute, modifier, openHiring, exit).
  *  - lesson: one plain line shown after the choice: why it matters.
  * Names of people and companies must be invented; satire aims at situations, never at a group of people.
+ * More events live in events-setbacks.ts, events-windfalls.ts and events-dilemmas.ts (same format) and are joined at the bottom.
+ * An event only a landmark may force (via `forceEvent`) gets the condition `{ flag: 'forced-only', set: true }`, which never holds at random.
  */
 import type { GameEvent } from '../engine/types';
+import { DILEMMA_EVENTS } from './events-dilemmas';
+import { SETBACK_EVENTS } from './events-setbacks';
+import { WINDFALL_EVENTS } from './events-windfalls';
 
-export const EVENTS: GameEvent[] = [
+const CORE_EVENTS: GameEvent[] = [
   {
     id: 'server-outage',
-    title: 'The servers fall over',
-    text: 'At 3 a.m. the dashboard turns red. Customers are noticing before you are.',
+    title: 'The boilers fall over',
+    text: 'At 3 a.m. every gauge in the engine room turns red (the servers are down). Customers are noticing before you are.',
     lesson: 'A repair fund and some cloud headroom are cheaper than a bad night, and a bad reputation.',
     weight: 1,
     cooldownWeeks: 14,
@@ -31,8 +36,8 @@ export const EVENTS: GameEvent[] = [
   },
   {
     id: 'competitor-copy',
-    title: 'A competitor launches a copy',
-    text: 'A bigger company shipped something suspiciously similar, with a larger logo and a free trial.',
+    title: 'A rival expedition copies your chart',
+    text: 'A bigger expedition has launched something suspiciously similar, with a larger flag and a free trial.',
     lesson: 'Copying is a compliment you cannot bank. A loyal customer base and a faster pace are your moat.',
     weight: 0.7,
     cooldownWeeks: 40,
@@ -45,7 +50,7 @@ export const EVENTS: GameEvent[] = [
   },
   {
     id: 'viral-post',
-    title: 'A post goes viral',
+    title: 'The word travels',
     text: 'A stranger wrote kindly about you and it travelled. Your signup page is melting.',
     lesson: 'Attention is not traction. Convert the spike into customers before it fades.',
     weight: 0.8,
@@ -58,7 +63,7 @@ export const EVENTS: GameEvent[] = [
   },
   {
     id: 'investor-ghosts',
-    title: 'An investor ghosts you',
+    title: 'A patron goes quiet',
     text: 'The partner who loved your deck has stopped replying. The follow-up email sits unread.',
     lesson: 'Keep several conversations going. A maybe is not a term sheet.',
     weight: 0.9,
@@ -72,7 +77,7 @@ export const EVENTS: GameEvent[] = [
   },
   {
     id: 'press-feature',
-    title: 'A press feature',
+    title: 'A newspaper wants a story',
     text: 'A reporter wants a story about your company. Kind, curious and has a deadline.',
     lesson: 'Press helps when you can say one clear sentence about what you do.',
     weight: 0.8,
@@ -85,7 +90,7 @@ export const EVENTS: GameEvent[] = [
   },
   {
     id: 'founder-fight',
-    title: 'The founders fight',
+    title: 'The officers fight',
     text: 'It starts with a pull request and ends with raised voices about who works hardest. The office goes quiet.',
     lesson: 'Cofounder tension is the top killer of young teams. Name it early and agree on who decides what.',
     weight: 1,
@@ -100,7 +105,7 @@ export const EVENTS: GameEvent[] = [
   },
   {
     id: 'hacker-bug',
-    title: 'A stranger finds a bug',
+    title: 'A stranger finds a leak',
     text: 'A security researcher emails you a polite report: your login page has a hole.',
     lesson: 'Treat people who find bugs as friends. A public fix is better than a quiet breach.',
     weight: 0.8,
@@ -114,7 +119,7 @@ export const EVENTS: GameEvent[] = [
   },
   {
     id: 'big-customer-custom',
-    title: 'A big customer wants a custom feature',
+    title: 'A big shipper wants a custom fitting',
     text: 'A large customer will sign a big contract if you build one very specific thing for them.',
     lesson: 'A custom build for one customer can bend the whole roadmap. Say yes only if many would want it.',
     weight: 0.9,
@@ -127,8 +132,8 @@ export const EVENTS: GameEvent[] = [
   },
   {
     id: 'acquihire-offer',
-    title: 'An acqui-hire offer',
-    text: 'A larger company wants your team, not your product. The offer is kind, quick and smaller than you imagined.',
+    title: 'A bigger ship offers your crew berths',
+    text: 'A larger expedition wants your crew, not your cargo. The offer is kind, quick and smaller than you imagined.',
     lesson: 'An acqui-hire can be a soft landing. Compare it with your real runway, and with your pride.',
     weight: 0.1,
     cooldownWeeks: 60,
@@ -140,7 +145,7 @@ export const EVENTS: GameEvent[] = [
   },
   {
     id: 'advisor-equity',
-    title: 'A well-meaning advisor wants equity',
+    title: 'A well-meaning old hand wants shares',
     text: 'A friendly person with a very good title offers to open doors in exchange for equity.',
     lesson: 'Advisor equity is only worth it when the advisor does something. Tie it to results and vesting.',
     weight: 0.8,
@@ -153,7 +158,7 @@ export const EVENTS: GameEvent[] = [
   },
   {
     id: 'bigtech-layoff',
-    title: 'A Big Tech layoff floods the market',
+    title: 'A big shipping line lets its crews go',
     text: 'A large company let thousands of people go. Good engineers are suddenly looking.',
     lesson: 'Hiring markets swing. Cheap talent is welcome, but your runway still has to carry them.',
     weight: 0.6,
@@ -166,7 +171,7 @@ export const EVENTS: GameEvent[] = [
   },
   {
     id: 'funding-winter',
-    title: 'A funding winter begins',
+    title: 'The polar winter begins',
     text: 'Investors have stopped taking meetings. The newsletters use the word "correction" a lot.',
     lesson: 'In a funding winter, cash is oxygen. Extend runway first and grow second.',
     weight: 0.5,
@@ -178,3 +183,5 @@ export const EVENTS: GameEvent[] = [
     ],
   },
 ];
+
+export const EVENTS: GameEvent[] = [...CORE_EVENTS, ...SETBACK_EVENTS, ...WINDFALL_EVENTS, ...DILEMMA_EVENTS];

@@ -46,7 +46,7 @@ describe('content', () => {
   });
 
   it('writes events the engine can run: unique ids, two or three choices, a lesson', () => {
-    expect(EVENTS.length).toBeGreaterThanOrEqual(12);
+    expect(EVENTS.length).toBeGreaterThanOrEqual(60);
     expect(new Set(EVENTS.map((e) => e.id)).size).toBe(EVENTS.length);
     for (const e of EVENTS) {
       expect(e.choices.length).toBeGreaterThanOrEqual(2);
