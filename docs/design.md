@@ -3,6 +3,39 @@
 An Oregon Trail-style game about launching a startup. Decided: a **web app** hosted on the Gorse Hill Lab site; the tone is **both** satire and a real
 teaching game; it is **free**. The UI follows the structure of the classic wagon-trail game; the game itself is different (no wagons, no dysentery).
 
+## THEME (decided 2026-12-14, overrides the wagon-trail names below): an expedition, Shackleton and discovery
+The skin is a polar expedition, not the Old West. Wherever this document says trail, river, fort, hunting or wagon, use the expedition words below; the rules
+underneath do not change. You are not literally a polar explorer: you launch a startup AS an expedition. Both layers stay visible: the voyage words give the flavour and
+the jokes, and every screen still says plainly what it means in startup terms (for example "Half rations: burn $6,400 a week").
+"Discovery" is a pun on purpose: customer discovery and product discovery, and the polar ship of that name.
+Working title: **Silicon Endurance** (alternatives: Silicon Discovery, Farthest Seed, or keep Silicon Trail). Repo name stays `silicon-trail` until the title is settled.
+
+| Old (wagon trail) | Expedition |
+|---|---|
+| The trail | The voyage south, from home port to the far shore; about 100 weeks |
+| Landmarks | Ports, capes, ice features and huts |
+| Fort | Outpost: **accelerator** = the Geographical Society's patron dinner (sponsors and prestige); **coworking space** = the whaling station (shared hut, supplies, crew); **conference or trade show** = the lecture circuit and the port exhibition |
+| River crossing | Ice crossing: do it yourself (jump the floes), ship a hack (rig sledges, cut a channel), hire a pilot or icebreaker (vendor), or wait for the ice to open. Crossings: the Pre-seed Ice, the Compliance Strait, **beset in the pack** (the Valley of Death: a long funding gap where the ship is stuck and you wait and ration), the Down-Round Gap |
+| Matt's General Store | **Outfitting the ship** (seed-round shopping): provisions (runway), sledges and tents (equipment), coal (cloud and tool credits), cameras and flags (marketing), carpenter's spares (repair fund), and **perks as morale supplies**: warm boots (health insurance), hot meals (free lunch), the banjo and gramophone (culture budget), letters home (remote and flexible work), shore leave (offsites), books (learning budget). Too few raise exhaustion and poaching; too many burn the stores. |
+| Rations (filling, meager, bare bones) | Rations: **full, half, quarter** (burn rate: lavish, normal, lean): the real polar ration levels |
+| Weather | Ice and sea conditions: open water (bull run), steady, heavy pack (rough), polar winter (funding winter) |
+| Pace | Steady, forced march, death march |
+| Dysentery and illness | People leave (nobody dies in this game): collapse from exhaustion (burnout), **took a berth on a bigger, steadier ship** (left for a big company), **signed with a rival expedition** (poached by another startup), a falling-out among the officers (founder breakup) |
+| Hunting | The two pitches: **meet the patrons** (investors) and **sell the rights** (enterprise clients: newspaper, film and whaling-company contracts) |
+| Tombstones | The ship's log of lost expeditions, with epitaphs |
+| The party | Your officers (cofounders) until the seed round; after it, the ship's company (hires) |
+
+Landmark guidance for the content writer (first pass, use real geography lightly and truthfully, and invent the rest): Home Port (the kitchen table); Signing the Articles (incorporation); the Patron Dinner
+(accelerator); the Roaring Forties (build the prototype); Discovery Hut (the first real user: customer discovery); the whaling station (coworking); the Pre-seed Ice; the Lecture Circuit (conference); First Paying Cargo
+(first paying customer); the Seed Round (the crew signs on, hiring opens); the Officers' Quarrel; the Pivot Strait (a fork); the Compliance Strait; Series A (a new ship and a bigger charter); the Weddell pack (beset: a long wait);
+the Ship Is Crushed (a crisis that forces a decision); the Ice Camp; the Boat Journey (a last bridge round: a small crew goes for help); Elephant Island (the down-round gap: bare survival); the Rescue; the Acquisition Offer (a larger expedition offers a tow); the Wintering Harbour
+(ramen-profitable fork); the Race for the Pole (competitor); Planting the Flag (IPO); the Exit.
+
+New ending, central to the teaching: **"Everyone comes home."** You miss the original goal (no IPO, no big exit) but every officer and crew member is still aboard and in good health at the end. It scores for the crew, not the valuation, and
+is the game's quiet hero ending. The "What the trail taught you" screen draws leadership lessons (keep morale first, keep routines, change the plan when the plan breaks, never lose the team) from the real history of the Endurance expedition (1914 to 1917,
+the ship crushed by ice, all 28 men brought home), told briefly and accurately. Rule for the writer: real history is fine, short and factual; never invent quotes and attribute them to a real person; the famous "men wanted" recruitment ad is of doubtful origin, so write our own in its spirit.
+Pictures: pixel ships in pack ice, sledges and dogs, penguins and seals as scenery, huts, the aurora, a whaling station, a lifeboat. No deaths or injuries are shown or joked about.
+
 ## The game in one paragraph
 You pick a founder background, pick your cofounders' backgrounds, name the company, shop for your pre-seed supplies and perks, and set out along a trail
 of about 100 weeks from the kitchen table to an exit. Each week you choose a work pace and a burn rate; the team's morale rises and falls; random

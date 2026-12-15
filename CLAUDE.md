@@ -1,12 +1,13 @@
 # Silicon Trail: rules for Claude Code sessions in this repo
 
-Silicon Trail is a free, open-source (MIT) web game from Gorse Hill Lab: an Oregon Trail-style game about launching a startup. Design: `docs/design.md`.
+Silicon Trail is a free, open-source (MIT) web game from Gorse Hill Lab: an Oregon Trail-style game about launching a startup, themed as a polar expedition (Shackleton and discovery). Design: `docs/design.md`.
 This file is public. It holds no personal details.
 
 ## Never copy, never let real data in
 - **Our own art and words only.** The game's rules and the order of its screens follow the classic wagon-trail game, but never copy any picture, sprite,
   music, sound, text, name or code from the Oregon Trail or any other game or product. Draw pixel art in code, write every line of text fresh.
-- **Invented people and companies only.** No real person, employer, investor, company, product or place of work in any text, example or test. Satire aims at
+- **Invented people and companies only.** No real living person, employer, investor, company, product or place of work in any text, example or test. The one exception is short, factual
+  history of the polar expeditions the theme draws on (the Endurance expedition, the ship Discovery): real events and places only as plain facts, and never an invented quote attributed to a real person. Satire aims at
   situations, never at a group of people. Every background is described kindly.
 - No secrets, no personal details, no machine paths, no emails, no tracking, no analytics, no network calls from the game. Saves stay in the browser.
 
