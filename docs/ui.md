@@ -29,6 +29,7 @@ Open `#gallery` (for example `http://localhost:5173/#gallery`) to see every pict
 | `ui.ts` | The `UI` interface (`pause`, `menu`, `ask`, `pitch`). Screens only see this, so tests drive them with `tests/fake-ui.ts`. |
 | `screens/*.ts` | One file per area: title, setup, store, trail (weekly menu, map, pace, rations, pitch, talk, hire), stops (landmarks, outposts, rivers, forks), events (events, departures, offers), end (score, epitaph, lessons, ship's log), `game.ts` (the phase loop). |
 | `art/` | `gfx.ts` (the indexed framebuffer: rectangles, polygons, discs, Bayer dithering, pixel maps, text), `kit.ts` (skies, sea, aurora, peaks, floes, the barque, boats, huts, tents, people, dogs, penguins, birds), `scenes-sea.ts`, `scenes-places.ts`, `scenes-travel.ts` (the 25 pictures, 4 travel strips and the chart), `scenes.ts` (the keys), `index.ts` (picks a picture for a landmark). `npx tsx scripts/art-sheet.ts /tmp/art 2 [t] [keys]` renders the font sheet, every picture and a contact sheet to PNG without a browser. |
+| `sound-button.ts` | The Sound button (pixel speaker icon, waves or a cross) and the `M` key; both toggle `src/audio/manager.ts` and announce the change. |
 | `save.ts` | Autosave after every engine step and the ship's log, in localStorage (`farthest-round.save.v1`, `farthest-round.log.v1`). |
 | `pitch.ts` | `export { launchPitch } from './minigames';`: the two pitch mini-games (`src/ui/minigames/`). Taps reach them as logical canvas coordinates (280 x 192, converted from CSS pixels by `tapToLogical` in `input.ts`). |
 
@@ -38,7 +39,7 @@ The game loop (`screens/game.ts`) shows the screen for `state.phase` and calls `
 Landmark, event, background, perk, store, advice, epitaph, lesson and history text comes from `src/content/`; every player-visible name for an engine id comes from `src/content/display.ts` (`name` is the expedition word, `plain` the startup meaning; `rationLine()` gives "Half rations: burn $6,400 a week"). Everything else the player reads is menu chrome in `src/ui/text.ts`. The end screen uses `runFacts` and `lessonsFor` for "What the voyage taught you", `HISTORY` for "Learn about the voyage" and `WANTED_AD` for the recruitment page at the start of setup. The `everyone-home` ending has its own picture (`home-again`), score table (crew score), epitaph set and "came home" entry in the ship's log.
 
 ## Input
-Number keys choose (menus of ten or more items wait 0.7 s for a second digit, or ENTER), arrows move, ENTER and space continue, ESC goes back. Every choice has an on-screen button (labels in the pixel font, two columns for short labels); the canvas is also tappable and clickable, row by row. Reduced motion (`prefers-reduced-motion`) stops the typewriter, the wipe and every picture loop, turns the scanlines off by default and tells the mini-games to calm down. There is no sound.
+Number keys choose (menus of ten or more items wait 0.7 s for a second digit, or ENTER), arrows move, ENTER and space continue, ESC goes back. Every choice has an on-screen button (labels in the pixel font, two columns for short labels); the canvas is also tappable and clickable, row by row. Reduced motion (`prefers-reduced-motion`) stops the typewriter, the wipe and every picture loop, turns the scanlines off by default and tells the mini-games to calm down. Sound is off by default; `M` or the Sound button (a drawn speaker in the corner, `sound-button.ts`) turns it on and announces "Sound on" or "Sound off" in a second hidden live region (`#sound-live`). See `docs/audio.md`.
 
 ## Checking it in a real browser
 ```
@@ -48,6 +49,7 @@ python3 -m http.server 4173 -d /tmp/site                                        
 npx tsx scripts/make-saves.ts > /tmp/saves.json                                 # saved voyages at a river, a fork, an outpost, a pitch, each ending...
 uv run --with playwright==1.62.0 python scripts/browser-run.py --url http://localhost:4173/farthest-round/ --viewport desktop --background 1 --cofounders 2 --out /tmp/shots/full
 uv run --with playwright==1.62.0 python scripts/browser-run.py --url http://localhost:4173/farthest-round/ --viewport phone --taps --reduced --out /tmp/shots/phone
+uv run --with playwright==1.62.0 python scripts/audio-check.py                  # sound: silent before a gesture, context runs after M, the choice survives a reload, no errors
 uv run --with playwright==1.62.0 python scripts/tour.py --saves /tmp/saves.json --url http://localhost:4173/farthest-round/ --out /tmp/shots/tour
 uv run --with playwright==1.62.0 python scripts/pitches.py --saves /tmp/saves.json --url http://localhost:4173/farthest-round/ --out /tmp/pitches
 uv run --with playwright==1.62.0 python scripts/extra-shots.py --url http://localhost:4173/farthest-round/ --out /tmp/shots/extra   # history, ship's log, gallery

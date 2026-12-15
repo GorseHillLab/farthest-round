@@ -69,4 +69,4 @@ under it, no overlapping text and art, no clipped words, correct banner, and "do
 Work in rounds: draw, screenshot, critique in writing against this document, redraw. Keep the rendered gallery (`#gallery`) and update `docs/screenshots/`.
 
 ## 5. Still out of scope
-Sound and music (a later pass; short 8-bit effects, off by default), a shared leaderboard, other languages.
+A shared leaderboard, other languages. (Sound and music are now in: `docs/audio.md`.)

@@ -169,5 +169,5 @@ Content rules: invented companies and people only; no real person, employer, inv
 
 ## Still open (small; defaults chosen)
 - Final title spelling and a name search for "Farthest Round" (a web game does not need App Store clearance, but a clash with a known product is still worth a look).
-- Whether to add sound (default: off, with a mute-by-default toggle, short 8-bit effects later).
+- Sound: decided 12-15, open-source sea shanties: a chip synthesizer, short effects and arranged public-domain shanties, off by default; see `docs/audio.md`.
 - A shared leaderboard (default: later, needs a server).

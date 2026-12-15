@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Farthest Round: listen</title>
+    <style>
+      body { background: #050608; color: #fff; font: 16px/1.4 monospace; margin: 0; padding: 16px; max-width: 920px; }
+      h1, h2 { color: #ffc93c; font-size: 18px; margin: 18px 0 8px; }
+      button { font: inherit; color: #fff; background: #000; border: 2px solid #59607a; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+      button.on { background: #fff; color: #000; }
+      button:focus-visible { outline: 2px solid #ffc93c; outline-offset: 2px; }
+      .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+      #now { border: 2px solid #fff; border-radius: 8px; padding: 10px 12px; min-height: 5.5em; }
+      #now b { color: #9fe3ff; }
+      .tracks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+      label { display: inline-flex; gap: 6px; align-items: center; }
+      p.note { color: #9aa; }
+    </style>
+  </head>
+  <body>
+    <h1>Farthest Round: listen</h1>
+    <p class="note">A page for hearing each track and sound effect (not part of the game). Everything is made by the in-browser synthesizer; nothing is downloaded.</p>
+    <div class="row">
+      <label>Volume <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" /></label>
+      <label><input id="loop" type="checkbox" checked /> Loop</label>
+      <label>Tempo <input id="tempo" type="range" min="0.7" max="1.4" step="0.01" value="1" /> <span id="tempoOut">1.00x</span></label>
+      <button id="stop" type="button">Stop</button>
+    </div>
+    <div id="now" role="status" aria-live="polite">Pick a track.</div>
+    <h2>Music</h2>
+    <div id="tracks" class="tracks"></div>
+    <h2>Sound effects</h2>
+    <div id="sfx" class="row"></div>
+    <script type="module" src="/src/audio/listen.ts"></script>
+  </body>
+</html>

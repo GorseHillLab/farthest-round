@@ -16,9 +16,10 @@ npm run dev      # play at http://localhost:5173/
 npm test         # unit tests, including scripted full voyages through the screens
 npm run build    # dist/ works from any sub-path
 npm run sim -- --check   # the bots play many voyages to check the balance
+npm run audio:render     # WAV previews of every track and sound effect in audio-previews/ (not committed)
 ```
 
-Keys: number keys choose, ENTER continues, arrows move, ESC goes back. On a phone, tap the buttons under the picture. Sound is off (there is none). Saves stay in your browser; the game makes no network requests.
+Keys: number keys choose, ENTER continues, arrows move, ESC goes back. On a phone, tap the buttons under the picture. Sound is off until you press M or the Sound button (the music is synthesised in the browser: chiptune arrangements of public-domain sea shanties; see `docs/audio.md`). On an iPhone the silent switch on the side can mute browser audio: flip it off if you hear nothing. Saves stay in your browser; the game makes no network requests.
 
 The font is VT323 (SIL Open Font License), bundled in `src/ui/fonts/`.
 
