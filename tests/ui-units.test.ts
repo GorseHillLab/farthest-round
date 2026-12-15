@@ -1,6 +1,7 @@
 /** Pure UI logic: text layout, menus, formatting, saves, input mapping, pictures, the stand-in pitch. */
 import { describe, expect, it } from 'vitest';
 import { BACKGROUNDS, EXIT_DISPLAY, LANDMARKS } from '../src/content';
+import { T } from '../src/engine';
 import { shipLogScreen } from '../src/ui/screens/end';
 import { COMPARE_HEAD, backgroundDetail, compareRow } from '../src/ui/screens/setup';
 import { learnScreen, titleMenu } from '../src/ui/screens/title';
@@ -15,7 +16,7 @@ import { LOG_KEY, MemoryStorage, SAVE_KEY, SaveStore } from '../src/ui/save';
 import { togglePerk } from '../src/ui/screens/store';
 import { TXT, humanize } from '../src/ui/text';
 import { trailGame } from './util';
-import { mapView, storesView, trailView } from '../src/ui/screens/trail';
+import { chartAt, mapView, storesView, trailView } from '../src/ui/screens/trail';
 import { stopMenu } from '../src/ui/screens/stops';
 import { FakeUI, checkScreen } from './fake-ui';
 
@@ -200,6 +201,21 @@ describe('the weekly screens (pure views)', () => {
     const stop = { ...g.state, phase: 'landmark' as const, stop: { landmarkId: 'coworking-space', used: [], advised: false } };
     const m = stopMenu({ state: stop });
     checkScreen({ title: m.title, body: m.body }, m.items);
+  });
+
+  it('move the ship visibly on the map in the first months, with the stops on the same scale', () => {
+    // a solo founder covers about 15 to 35 points in eleven weeks: the ship must be clearly off the home port (route is 230 px)
+    expect(chartAt(15) * 230).toBeGreaterThan(15);
+    expect(chartAt(0)).toBe(0);
+    expect(chartAt(T.trailLength)).toBe(1);
+    expect(chartAt(5000)).toBe(1);
+    const at = [0, 10, 40, 90, 400, 1000, 2000].map(chartAt);
+    for (let i = 1; i < at.length; i++) expect(at[i]).toBeGreaterThan(at[i - 1]);
+    const s = { ...g.state, traction: 60 };
+    const art = mapView(s).art as { progress: number; marks: { at: number }[] };
+    const before = art.marks.filter((m) => m.at <= art.progress).length;
+    const passed = LANDMARKS.filter((l) => (l.routes ?? ['main']).includes(s.route) && l.at <= 60).length;
+    expect(before).toBe(passed);
   });
 
   it('show the hire option only once hiring is open', () => {

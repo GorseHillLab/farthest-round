@@ -132,10 +132,19 @@ export function storesView(g: Pick<Game, 'meta' | 'state'>): View {
   return { title: S.statusTitle, body };
 }
 
+/**
+ * Where a distance sits on the voyage chart, 0 (home port) to 1 (the far shore). The chart is drawn on a square-root scale:
+ * most voyages end (an offer, a shutdown) well short of the far shore, typically a tenth of the way or less, so a true-to-scale
+ * chart left the ship in port for months. The stops are placed on the same scale, so the ship is always between the right two.
+ */
+export function chartAt(points: number): number {
+  return Math.sqrt(Math.min(1, Math.max(0, points / T.trailLength)));
+}
+
 /** The map: picture of the voyage and the stops in order. Pure. */
 export function mapView(state: GameState): View {
   const stops = LANDMARKS.filter((l) => (l.routes ?? ['main']).includes(state.route));
-  const marks = stops.map((l) => ({ at: l.at / T.trailLength, done: state.visited.includes(l.id) }));
+  const marks = stops.map((l) => ({ at: chartAt(l.at), done: state.visited.includes(l.id) }));
   const next = nextLandmark(state);
   const body: Line[] = [];
   for (const l of stops) {
@@ -143,7 +152,7 @@ export function mapView(state: GameState): View {
     const isNext = next?.id === l.id;
     body.push({ text: `${done ? TXT.map.done : TXT.map.todo}${nameOf(l)}${isNext ? TXT.map.next : ''}`, color: done ? 'green' : isNext ? 'amber' : 'white', indent: 4 });
   }
-  return { title: TXT.map.title, art: { key: 'map', progress: state.traction / T.trailLength, marks }, body };
+  return { title: TXT.map.title, art: { key: 'map', progress: chartAt(state.traction), marks }, body };
 }
 
 function weekNews(log: LogEntry[]): string[] {
