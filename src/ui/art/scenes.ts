@@ -507,7 +507,7 @@ const iceCamp: Scene = (g) => {
   g.rect(148, 54, 12, 6, 'black');
   g.rect(150, 50, 8, 4, 'amber');
   g.rect(152, 46, 4, 4, 'orange');
-  g.disc(154, 56, 16, 'black');
+  g.dither(140, 48, 28, 12, 'ice', 'amber', 1); // the glow on the snow
   g.rect(148, 54, 12, 6, 'black');
   g.rect(150, 50, 8, 4, 'amber');
   g.rect(152, 46, 4, 4, 'orange');
@@ -593,10 +593,10 @@ const rescue: Scene = (g) => {
 /** Home again: the ship alongside, the whole crew on the quay at dawn, lanterns and bunting. */
 const homeAgain: Scene = (g) => {
   sky(g, ['violet', 'orange', 'amber', 'white'], 50);
-  g.disc(52, 50, 14, 'amber');
-  g.disc(52, 50, 9, 'white');
+  g.disc(250, 50, 15, 'amber');
+  g.disc(250, 50, 10, 'white');
   sea(g, 50, 'deepBlue', 'amber');
-  g.rect(24, 54, 56, 1, 'amber');
+  g.rect(224, 54, 52, 1, 'amber');
   for (let i = 0; i < 18; i++) {
     const x = 6 + i * 15;
     g.rect(x, 6 + Math.round(Math.sin(i * 0.7) * 2), 6, 1, 'black');

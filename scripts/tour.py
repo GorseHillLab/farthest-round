@@ -13,7 +13,7 @@ spec = importlib.util.spec_from_file_location('browser_run', HERE / 'browser-run
 browser_run = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(browser_run)
 
-SCENARIOS = ['store', 'pitch', 'fort', 'coworking', 'conference', 'river', 'fork', 'event', 'departure', 'ended']
+SCENARIOS = ['store', 'pitch', 'fort', 'coworking', 'conference', 'river', 'fork', 'event', 'departure', 'crushed', 'ipo', 'crew-ending', 'shutdown']
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--saves', required=True)

@@ -95,6 +95,7 @@ export class Renderer {
     if (art) drawArt(c, art);
     c.font = `${this.fontSize}px VT323, monospace`;
     c.textBaseline = 'alphabetic';
+    c.textAlign = 'left'; // the mini-games leave their own alignment on the shared context
     frame.rows.forEach((row, i) => this.drawRow(row, top + i, row.item !== undefined && row.item === frame.highlight));
     this.drawRow({ segs: frame.prompt }, ROWS - 1, false);
     if (frame.cursor) {

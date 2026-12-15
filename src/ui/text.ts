@@ -191,7 +191,7 @@ export const TXT = {
   river: {
     title: 'Ice crossing',
     ask: 'How will you cross?',
-    chance: (p: number) => `${p}% chance of failure`,
+    chance: (p: number) => `${p}% risk of failure`,
     cantAfford: 'cannot afford',
     success: 'You are across.',
     failure: 'The crossing went badly. You lost time, money and heart.',
@@ -327,7 +327,7 @@ export const TXT = {
       'out-of-time': 'The voyage ran out of time.',
     } as Record<string, string>,
     homeTitle: 'Everyone comes home',
-    homeWords: ['You did not plant the flag.', 'You did something harder: every officer and every hand who sailed is still aboard, and in good heart.'],
+    homeWords: ['You did not plant the flag.', 'You did something harder: every officer and every hand who sailed is still aboard.'],
     homeNote: 'This is the quiet hero ending. No exit, but the whole crew.',
     historyNote: 'The Endurance never reached the far shore either. All 28 men of her crew came home.',
     lessonLead: (n: number) => (n === 1 ? 'One lesson from the voyage.' : `${n} lessons from the voyage.`),

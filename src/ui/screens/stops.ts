@@ -91,9 +91,9 @@ export async function riverScreen(g: Game): Promise<void> {
   const opts = riverOptions(s);
   const entries: MenuItem[] = opts.map((o) => {
     const m = RIVER_METHOD_DISPLAY[o.method];
-    const bits = [o.cost > 0 ? TXT.river.cost(money(o.cost)) : TXT.river.free];
+    const bits = [o.cost > 0 ? money(o.cost) : TXT.river.free];
     if (o.method !== 'wait') bits.push(TXT.river.chance(Math.round(o.failChance * 100)));
-    return { label: `${m.name}. ${m.plain} (${bits.join('; ')})`, disabled: !o.affordable };
+    return { label: `${m.name} (${m.plain}): ${bits.join('; ')}`, disabled: !o.affordable };
   });
   const body: Line[] = [kv(TXT.labels.cash, money(s.cash), 'amber'), TXT.river.ask];
   const i = await g.ui.menu({ title: nameOf(l), body }, entries);
