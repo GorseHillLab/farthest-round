@@ -192,9 +192,11 @@ export const BACKGROUNDS: Background[] = [
     startingCash: 25_000,
     multiplier: 2.5,
     skills: skills(2, 2, 1, 1, 2),
-    network: 2,
-    quirk: 'Cheap to run, with a campus of first users; classes take some of your hours.',
-    mods: mods({ burn: 0.8, customerGrowth: 1.1, shipSpeed: 0.92 }),
+    // professors answer email for as long as you are enrolled: standing advisors, who strengthen the network and the
+    // pitch early (network 3, fundraise and pitch bonuses below)
+    network: 3,
+    quirk: 'Cheap to run. Professors on call as advisors help you raise and pitch; a campus gives you first users. Classes take some of your hours.',
+    mods: mods({ burn: 0.8, customerGrowth: 1.1, shipSpeed: 0.92, fundraise: 1.06, pitchBonus: 0.03 }),
     traits: [],
   },
   {

@@ -101,52 +101,52 @@ How sensible runs end, by team size (count, median week, median furthest point)
 ```
 Per strategy
 strategy        exit%   crew%   score(avg)  weeks  endings
-careful          36.0%    0.0%     4471231    100  shutdown:214 acquisition:189 zombie:122
-balanced         24.6%    0.0%     3207723     88  shutdown:349 acquisition:129 zombie:47
+careful          35.6%    0.0%     4413887    100  shutdown:215 acquisition:187 zombie:123
+balanced         24.4%    0.0%     3178485     88  shutdown:348 acquisition:128 zombie:49
 reckless          0.0%    0.0%       39677     11  shutdown:525
-perk-heavy       28.0%    0.0%     3379258     84  shutdown:319 acquisition:147 zombie:59
-perk-free        13.3%    0.0%     2039549     92  shutdown:340 zombie:115 acquisition:70
-hires-early      13.9%    0.0%     2658564     79  shutdown:448 acquisition:73 zombie:4
-always-pitches   29.3%    0.0%     3690815     91  shutdown:294 acquisition:154 zombie:77
-bootstrapper      0.6%    0.0%       75365     36  shutdown:518 zombie:4 acquisition:3
-crew-first        5.3%    8.8%     2450809    101  shutdown:285 zombie:166 everyone-home:46 ipo:17 acquisition:11
-long-haul         7.4%    2.1%     1615931     87  shutdown:414 zombie:61 acquisition:21 ipo:18 everyone-home:11
+perk-heavy       28.4%    0.0%     3539150     85  shutdown:318 acquisition:149 zombie:58
+perk-free        13.9%    0.0%     2145371     93  shutdown:333 zombie:119 acquisition:73
+hires-early      14.3%    0.0%     2765361     80  shutdown:444 acquisition:75 zombie:6
+always-pitches   30.3%    0.0%     3836760     91  shutdown:289 acquisition:159 zombie:77
+bootstrapper      0.6%    0.0%       75349     36  shutdown:518 zombie:4 acquisition:3
+crew-first        5.5%    8.8%     2541510    102  shutdown:275 zombie:175 everyone-home:46 ipo:18 acquisition:11
+long-haul         7.8%    1.9%     1653167     87  shutdown:411 zombie:63 acquisition:22 ipo:19 everyone-home:10
 
 Per team size (sensible bots: careful, balanced, perk-heavy, hires-early, always-pitches, crew-first)
 founders  runs  exit%*  crew%**  furthest(med/p90)  first stop(wk)  ended<wk20  weeks(med)  choices/wk
     1      630   6.9%    0.0%        980 / 1280           8        0.3%         128      1.94
-    2      630  21.1%    0.0%        956 / 1320           7        1.6%         103      2.02
-    3      630  33.0%    6.7%        997 / 1325           6        1.6%          90      2.10
-    4      630  36.6%   21.0%       1050 / 1331           6        1.7%          85      2.13
-    5      630  34.3%   16.2%        823 / 1326           6        2.5%          71      2.13
+    2      630  21.1%    0.0%        971 / 1320           7        1.6%         104      2.02
+    3      630  32.8%    6.7%       1002 / 1325           6        1.4%          90      2.10
+    4      630  37.0%   21.0%       1072 / 1331           6        1.7%          86      2.13
+    5      630  35.2%   16.2%        880 / 1326           6        2.5%          72      2.13
   * money exits among the five bots that sell; ** "Everyone comes home" among the crew-first bot.
 
 How sensible runs end, by team size (count, median week, median furthest point)
-1 founder   shutdown/out-of-cash 300 (wk 105, 799); zombie/out-of-time 294 (wk 130, 1095); acquisition/offer-accepted 28 (wk 122, 1320); acquisition/event-sale 8 (wk 114, 1100)
-2 founders  shutdown/out-of-cash 321 (wk 88, 768); zombie/out-of-time 127 (wk 130, 1235); acquisition/offer-accepted 102 (wk 119, 1320); shutdown/no-team 71 (wk 71, 590); acquisition/event-sale 9 (wk 80, 681)
-3 founders  shutdown/out-of-cash 410 (wk 77, 770); acquisition/offer-accepted 171 (wk 107, 1320); zombie/out-of-time 29 (wk 130, 1761); shutdown/no-team 8 (wk 67, 590); everyone-home/whole-crew-home 7 (wk 116, 2000); acquisition/event-sale 2 (wk 55, 473); acquisition/end-of-trail-sale 2 (wk 129, 2000); ipo/ipo-bell 1 (wk 121, 2000)
-4 founders  shutdown/out-of-cash 388 (wk 67, 706); acquisition/offer-accepted 189 (wk 98, 1320); everyone-home/whole-crew-home 22 (wk 121, 2000); zombie/out-of-time 19 (wk 130, 1833); acquisition/end-of-trail-sale 5 (wk 115, 2000); ipo/ipo-bell 4 (wk 124, 2000); acquisition/event-sale 3 (wk 60, 660)
-5 founders  shutdown/out-of-cash 411 (wk 56, 565); acquisition/offer-accepted 178 (wk 94, 1320); everyone-home/whole-crew-home 17 (wk 115, 2000); ipo/ipo-bell 12 (wk 116, 2000); zombie/out-of-time 6 (wk 130, 1964); acquisition/end-of-trail-sale 4 (wk 125, 2000); acquisition/event-sale 2 (wk 80, 995)
+1 founder   zombie/out-of-time 297 (wk 130, 1095); shutdown/out-of-cash 297 (wk 106, 803); acquisition/offer-accepted 28 (wk 122, 1320); acquisition/event-sale 8 (wk 114, 1100)
+2 founders  shutdown/out-of-cash 320 (wk 87, 760); zombie/out-of-time 133 (wk 130, 1231); acquisition/offer-accepted 102 (wk 119, 1320); shutdown/no-team 66 (wk 70, 590); acquisition/event-sale 9 (wk 80, 681)
+3 founders  shutdown/out-of-cash 405 (wk 77, 770); acquisition/offer-accepted 171 (wk 107, 1320); zombie/out-of-time 35 (wk 130, 1700); shutdown/no-team 8 (wk 67, 590); everyone-home/whole-crew-home 7 (wk 116, 2000); acquisition/end-of-trail-sale 2 (wk 129, 2000); acquisition/event-sale 1 (wk 55, 473); ipo/ipo-bell 1 (wk 121, 2000)
+4 founders  shutdown/out-of-cash 387 (wk 67, 709); acquisition/offer-accepted 191 (wk 98, 1320); everyone-home/whole-crew-home 22 (wk 121, 2000); zombie/out-of-time 17 (wk 130, 1833); acquisition/end-of-trail-sale 5 (wk 115, 2000); ipo/ipo-bell 5 (wk 123, 2000); acquisition/event-sale 3 (wk 60, 660)
+5 founders  shutdown/out-of-cash 406 (wk 56, 565); acquisition/offer-accepted 183 (wk 94, 1320); everyone-home/whole-crew-home 17 (wk 115, 2000); ipo/ipo-bell 12 (wk 118, 2000); zombie/out-of-time 6 (wk 130, 1964); acquisition/end-of-trail-sale 4 (wk 125, 2000); acquisition/event-sale 2 (wk 80, 995)
 
 Average score by ending (all bots)
-ipo                  35 runs    15881035
-acquisition         797 runs    12023256
+ipo                  37 runs    16333321
+acquisition         807 runs    12138094
 ramen-profitable      0 runs           0
-everyone-home        57 runs     9591244
-zombie              655 runs     2117049
-shutdown           3706 runs       89974
+everyone-home        56 runs     9541837
+zombie              674 runs     2127718
+shutdown           3676 runs       90010
 
 Departure reasons per strategy
-careful         founder-breakup:78 big-company:76 visa-personal:31 poached:25
-balanced        founder-breakup:69 big-company:50 visa-personal:44 poached:25
+careful         founder-breakup:76 big-company:74 visa-personal:30 poached:25
+balanced        founder-breakup:66 big-company:50 visa-personal:43 poached:25
 reckless        burnout:501 visa-personal:5
-perk-heavy      founder-breakup:69 big-company:32 visa-personal:28 poached:10
-perk-free       poached:203 big-company:198 founder-breakup:63 visa-personal:32 burnout:3
-hires-early     founder-breakup:67 big-company:38 visa-personal:27 poached:18 burnout:2
-always-pitches  founder-breakup:68 big-company:52 visa-personal:26 poached:18
-bootstrapper    founder-breakup:16 visa-personal:10 big-company:6 poached:1
-crew-first      visa-personal:43 big-company:18 poached:15 burnout:1
-long-haul       founder-breakup:82 big-company:60 visa-personal:42 poached:21 burnout:2
+perk-heavy      founder-breakup:66 big-company:32 visa-personal:29 poached:9
+perk-free       big-company:204 poached:203 founder-breakup:65 visa-personal:32 burnout:3
+hires-early     founder-breakup:65 big-company:39 visa-personal:27 poached:19 burnout:2
+always-pitches  founder-breakup:69 big-company:51 visa-personal:27 poached:20
+bootstrapper    founder-breakup:16 visa-personal:10 big-company:7 poached:1
+crew-first      visa-personal:45 big-company:18 poached:15 burnout:1
+long-haul       founder-breakup:78 big-company:63 visa-personal:43 poached:24 burnout:2
 
 Per background (sensible bots, all sizes)
 background                          mult  exit%*  crew%   score(avg)  weeks  furthest(med)
@@ -158,12 +158,12 @@ MBA from a famous school             x1.5   34.9%    4.3%     4682352     99    
 Domain expert (nurse, farmer, forest x1.8   14.3%    0.0%     2213772     84       730
 Academic researcher (PhD)            x1.8   14.9%    0.0%     1607749     81       750
 Sales leader turned founder          x1.8   21.7%    0.0%     2631562     92       953
-Product designer                     x2.0   21.1%    0.5%     2357830     85       929
+Product designer                     x2.0   21.1%    0.5%     2357880     85       929
 Bootcamp graduate                    x2.2   16.6%    2.4%     2375562     87       851
 Startup employee #5                  x2.0   17.1%    1.4%     2237692     82       789
 Veteran                              x1.8    9.1%    1.0%     1255696     80       706
 Immigrant founder                    x2.1   18.9%    1.4%     2632484     85       880
-College student                      x2.5   18.3%    0.5%     3278728     90       833
+College student                      x2.5   21.7%    0.5%     4320559     96       923
 College dropout, no money            x3.0   30.3%    0.0%     6844240     94      1016
 
 Exit rate by background and team size (sellers)
@@ -181,7 +181,7 @@ Bootcamp graduate                      2.9%   5.7%  17.1%  31.4%  25.7%
 Startup employee #5                    2.9%  20.0%  17.1%  22.9%  22.9%
 Veteran                                0.0%   2.9%   2.9%  20.0%  20.0%
 Immigrant founder                      5.7%   8.6%  28.6%  22.9%  28.6%
-College student                        0.0%   0.0%  25.7%  31.4%  34.3%
+College student                        0.0%   0.0%  22.9%  37.1%  48.6%
 College dropout, no money              0.0%  28.6%  45.7%  40.0%  37.1%
 
 Reckless bot: 100% of runs end before week 20, 0.0% money exits.
