@@ -340,14 +340,6 @@ export const TXT = {
       stall: 'The committee stalls. No decision.',
     } as Record<string, string>,
     failedSummary: 'The room was noisy and the pitch lost its thread',
-    standIn: {
-      title: 'The pitch',
-      hint: 'Press SPACE when the marker is in the green.',
-      time: (s: number) => `Time ${s}`,
-      presses: (n: number, max: number) => `Answers ${n} of ${max}`,
-      last: (p: number) => `Last answer: ${p}%`,
-      summary: (good: number, total: number) => `${good} of ${total} answers landed well`,
-    },
     capped: 'You could have carried more, but the ship cannot take it.',
     summary: (s: string) => `Result: ${s}`,
     rounds: {

@@ -53,7 +53,9 @@ export async function start(): Promise<void> {
   });
 
   try {
-    await document.fonts.load('16px VT323');
+    // the screens and both mini-games draw in VT323: have it ready before the first frame
+    await document.fonts.load('16px VT323', 'AaMg0123');
+    await document.fonts.ready;
   } catch {
     /* the font stays on its fallback; the grid still works */
   }

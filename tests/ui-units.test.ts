@@ -7,11 +7,10 @@ import { learnScreen, titleMenu } from '../src/ui/screens/title';
 import { artKeyFor, SCENES } from '../src/ui/art';
 import { historyText, lessonsFor } from '../src/ui/display';
 import { dateWords, fill, kv, money, moneyShort, num, weeks } from '../src/ui/format';
-import { cmdToEvent, keyToCmd } from '../src/ui/input';
+import { cmdToEvent, keyToCmd, tapToLogical } from '../src/ui/input';
 import { COLS, paginate, plainText, rowLength, textRows, windowRows, wrap } from '../src/ui/layout';
 import type { MenuItem } from '../src/ui/layout';
 import { MenuModel } from '../src/ui/menu';
-import { markerAt, scoreHit } from '../src/ui/pitch';
 import { LOG_KEY, MemoryStorage, SAVE_KEY, SaveStore } from '../src/ui/save';
 import { togglePerk } from '../src/ui/screens/store';
 import { TXT, exitName, humanize } from '../src/ui/text';
@@ -212,17 +211,6 @@ describe('the weekly screens (pure views)', () => {
   });
 });
 
-describe('the stand-in pitch', () => {
-  it('scores a press by how close it is to the zone, and sweeps the marker back and forth', () => {
-    expect(scoreHit(0.5, 0.5, 0.1)).toBe(1);
-    expect(scoreHit(0.55, 0.5, 0.1)).toBeGreaterThan(0.6);
-    expect(scoreHit(0.9, 0.5, 0.1)).toBe(0);
-    expect(markerAt(0, 2)).toBe(0);
-    expect(markerAt(1, 2)).toBe(1);
-    expect(markerAt(2, 2)).toBe(0);
-  });
-});
-
 describe('other screens fit the grid', () => {
   it('shows every background and the comparison table', () => {
     for (const bg of BACKGROUNDS) {
@@ -244,5 +232,15 @@ describe('other screens fit the grid', () => {
     await shipLogScreen({ ui: ui2, saves });
     await learnScreen(ui);
     await expect(titleMenu(ui)).resolves.toBe('begin');
+  });
+});
+
+describe('taps', () => {
+  it('converts CSS pixels to logical canvas coordinates', () => {
+    const r = { left: 10, top: 20, width: 840, height: 576 };
+    expect(tapToLogical(10, 20, r)).toEqual({ x: 0, y: 0 });
+    expect(tapToLogical(10 + 420, 20 + 288, r)).toEqual({ x: 140, y: 96 });
+    expect(tapToLogical(850, 596, r)).toEqual({ x: 280, y: 192 });
+    expect(tapToLogical(5, 5, { left: 0, top: 0, width: 0, height: 0 })).toBeNull();
   });
 });

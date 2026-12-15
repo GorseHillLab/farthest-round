@@ -63,6 +63,12 @@ export function cmdToEvent(c: Cmd): InputEvent | null {
   }
 }
 
+/** CSS pixels on the page to logical canvas pixels (280 x 192); null if the canvas has no size. */
+export function tapToLogical(clientX: number, clientY: number, r: { left: number; top: number; width: number; height: number }): { x: number; y: number } | null {
+  if (r.width === 0 || r.height === 0) return null;
+  return { x: ((clientX - r.left) * LOGICAL_WIDTH) / r.width, y: ((clientY - r.top) * LOGICAL_HEIGHT) / r.height };
+}
+
 type Listener<T> = (e: T) => void;
 
 export class Input implements InputSource {
@@ -109,11 +115,8 @@ export class Input implements InputSource {
   /** Taps and clicks on the canvas become logical-pixel taps. */
   attachCanvas(canvas: HTMLCanvasElement): () => void {
     const onDown = (e: PointerEvent) => {
-      const r = canvas.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0) return;
-      const x = ((e.clientX - r.left) * LOGICAL_WIDTH) / r.width;
-      const y = ((e.clientY - r.top) * LOGICAL_HEIGHT) / r.height;
-      this.send({ type: 'tap', x, y });
+      const p = tapToLogical(e.clientX, e.clientY, canvas.getBoundingClientRect());
+      if (p) this.send({ type: 'tap', ...p });
     };
     canvas.addEventListener('pointerdown', onDown);
     return () => canvas.removeEventListener('pointerdown', onDown);
