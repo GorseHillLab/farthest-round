@@ -1,5 +1,5 @@
 /** Pure formatting helpers for the text screens. */
-import { COLS } from './layout';
+import { TEXT_COLS } from './layout';
 import type { Seg } from './layout';
 import { TXT } from './text';
 
@@ -31,7 +31,7 @@ export function weeks(n: number): string {
 }
 
 /** Label in one colour, value in another, padded with dots to the width. */
-export function kv(label: string, value: string, valueColor: Seg['c'] = 'white', width: number = COLS): Seg[] {
+export function kv(label: string, value: string, valueColor: Seg['c'] = 'white', width: number = TEXT_COLS): Seg[] {
   const gap = Math.max(2, width - label.length - value.length);
   return [
     { t: label + ' ' + '.'.repeat(gap - 2) + ' ', c: 'ice' },

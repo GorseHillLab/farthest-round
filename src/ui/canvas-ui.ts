@@ -1,8 +1,8 @@
 /** The browser implementation of `UI`: canvas, on-screen buttons, text box and a hidden live region for screen readers. */
 import type { Controls, ControlSpec } from './controls';
 import type { Cmd, Input } from './input';
-import { ART_ROWS, artSpec, paginate, plainText, textRows, windowRows } from './layout';
-import type { MenuItem, Page, Row, Seg, View } from './layout';
+import { pageCapacity, paginate, plainText, windowRows } from './layout';
+import type { MenuItem, Page, Seg, View } from './layout';
 import { MenuModel } from './menu';
 import type { AskOptions, MenuOptions, UI } from './ui';
 import type { LaunchPitch, PitchParams, PitchResult } from './minigames/types';
@@ -16,9 +16,6 @@ export const PITCH_COOLDOWN_MS = 800;
 
 export class CanvasUI implements UI {
   readonly reducedMotion: boolean;
-  /** Rows as last drawn, for hit-testing taps. */
-  private shown: Row[] = [];
-  private top = 0;
 
   constructor(
     private readonly renderer: Renderer,
@@ -35,17 +32,26 @@ export class CanvasUI implements UI {
     this.live.textContent = plainText(view, items);
   }
 
+  private lastPage: Page | null = null;
+
   private draw(view: View, page: Page, prompt: Seg[], highlight?: number, cursor = false): void {
-    const art = artSpec(view.art);
-    this.top = art ? (art.rows ?? ART_ROWS) : 0;
-    this.shown = windowRows(page, textRows(view), highlight ?? -1);
-    this.renderer.draw({ art: view.art, rows: this.shown, highlight, prompt, cursor });
+    const rows = windowRows(page, pageCapacity(view, page), highlight ?? -1);
+    const fresh = page !== this.lastPage;
+    this.lastPage = page;
+    this.renderer.show({ view, page, rows, highlight, prompt, cursor }, fresh);
   }
 
-  /** Wait for a command that satisfies `pick`; resolves with its result. */
+  /**
+   * Wait for a command that satisfies `pick`; resolves with its result. While the typewriter is running, ENTER,
+   * space or a tap only finish it; any other key finishes it and then counts.
+   */
   private wait<T>(pick: (c: Cmd) => T | undefined): Promise<T> {
     return new Promise((resolve) => {
       const off = this.input.onCommand((c) => {
+        if (this.renderer.revealing()) {
+          this.renderer.finishReveal();
+          if (c.type === 'enter' || c.type === 'space' || c.type === 'tap') return;
+        }
         const r = pick(c);
         if (r !== undefined) {
           off();
@@ -80,6 +86,7 @@ export class CanvasUI implements UI {
       disabled: items.map((i) => !!i.disabled),
       highlight: model.index,
       canCancel: opts.cancel !== undefined,
+      columns: view.columns,
     });
     const render = () => {
       this.draw(view, page, [{ t: TXT.choice + model.typed, c: 'white' }], model.index, true);
@@ -114,8 +121,8 @@ export class CanvasUI implements UI {
           if (opts.cancel !== undefined) out = { type: 'choose', index: opts.cancel };
           break;
         case 'tap': {
-          const row = this.shown[this.renderer.rowAt(cmd.y) - this.top];
-          if (row?.item !== undefined) out = model.tap(row.item);
+          const item = this.renderer.itemAt(cmd.x, cmd.y);
+          if (item !== undefined) out = model.tap(item);
           break;
         }
       }

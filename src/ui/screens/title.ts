@@ -15,8 +15,9 @@ const ORDER: TitleChoice[] = ['begin', 'learn', 'log', 'continue', 'quit'];
 
 export async function titleMenu(ui: UI): Promise<TitleChoice> {
   const T = TXT.title;
-  const body: Line[] = [{ text: GAME_TAGLINE, color: 'ice', center: true }, { text: TXT.byline, color: 'white', center: true }, '', T.you];
-  const i = await ui.menu({ title: GAME_TITLE.toUpperCase(), art: { key: 'title', rows: 10 }, body }, items([T.begin, T.learn, T.log, T.cont, T.quit]));
+  const body: Line[] = [{ text: GAME_TAGLINE, color: 'ice', center: true }, { text: TXT.byline, color: 'violet', center: true }, T.you];
+  // the picture carries the title in big letters, so there is no name plate
+  const i = await ui.menu({ title: GAME_TITLE.toUpperCase(), hideTitle: true, art: 'title', body }, items([T.begin, T.learn, T.log, T.cont, T.quit]));
   return ORDER[i];
 }
 

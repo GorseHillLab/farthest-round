@@ -1,7 +1,7 @@
 import type { InputEvent, PitchResult } from "./types";
 import { PALETTE } from "./types";
+import { GLYPH_H, GLYPH_W, glyph } from "../font";
 
-export const FONT = '"VT323", monospace';
 type Color = string;
 
 /** What each mini-game gives the shared runner in index.ts. */
@@ -25,6 +25,10 @@ export function frame(ctx: CanvasRenderingContext2D, x: number, y: number, w: nu
   rect(ctx, x + 1, y + 1, w - 2, h - 2, fill);
 }
 
+/**
+ * Text in the game's own pixel font (see `src/ui/font.ts`), drawn as squares so it stays crisp. `size` picks the
+ * scale: 20 and up is double size. Text wider than `maxWidth` is drawn condensed, then trimmed to fit.
+ */
 export function text(
   ctx: CanvasRenderingContext2D,
   s: string,
@@ -35,12 +39,28 @@ export function text(
   align: CanvasTextAlign = "left",
   maxWidth?: number,
 ): void {
-  ctx.font = `${size}px ${FONT}`;
-  ctx.textBaseline = "top";
-  ctx.textAlign = align;
+  let scale = size >= 20 ? 2 : 1;
+  let adv = GLYPH_W * scale;
+  if (maxWidth && s.length * adv > maxWidth && scale > 1) {
+    scale = 1;
+    adv = GLYPH_W;
+  }
+  if (maxWidth && s.length * adv > maxWidth) adv = GLYPH_W - 1;
+  if (maxWidth && s.length * adv > maxWidth) s = s.slice(0, Math.max(1, Math.floor(maxWidth / adv)));
+  const width = s.length * adv - (adv - (GLYPH_W - 1) * scale);
+  let x0 = Math.round(x);
+  if (align === "center") x0 = Math.round(x - width / 2);
+  else if (align === "right" || align === "end") x0 = Math.round(x - width);
+  const y0 = Math.round(y) + (size >= 15 && scale === 1 ? 2 : 1);
   ctx.fillStyle = color;
-  if (maxWidth) ctx.fillText(s, Math.round(x), Math.round(y), maxWidth);
-  else ctx.fillText(s, Math.round(x), Math.round(y));
+  for (let n = 0; n < s.length; n++) {
+    const g = glyph(s[n]);
+    for (let r = 0; r < GLYPH_H; r++) {
+      const bits = g[r];
+      if (!bits) continue;
+      for (let b = 0; b < GLYPH_W; b++) if (bits & (1 << (GLYPH_W - 1 - b))) ctx.fillRect(x0 + n * adv + b * scale, y0 + r * scale, scale, scale);
+    }
+  }
 }
 
 /** Draw a palette-indexed map: each character looks up a colour; "." is empty. */

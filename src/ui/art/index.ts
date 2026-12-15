@@ -1,9 +1,8 @@
 /** Picks and draws pictures. Landmarks name a picture by a free key; we map the keys we know, then fall back by stop kind. */
 import type { StopKind, Weather } from '../../engine/types';
-import { ART_ROWS } from '../layout';
 import type { ArtSpec } from '../layout';
-import { LOGICAL_WIDTH } from '../minigames/types';
-import { Gfx, hash } from './gfx';
+import { hash } from './gfx';
+import type { Gfx } from './gfx';
 import { GALLERY, SCENES } from './scenes';
 
 export { GALLERY, SCENES };
@@ -13,7 +12,7 @@ export const KNOWN: Record<string, string> = {
   'kitchen-table': 'home-port',
   home: 'home-port',
   'home-port': 'home-port',
-  incorporation: 'lecture-hall',
+  incorporation: 'articles',
   coworking: 'whaling-station',
   'prototype-ridge': 'hut',
   'first-user': 'hut',
@@ -87,15 +86,8 @@ export function weatherScene(weather: Weather): string {
   return weather === 'bull-run' ? 'ship-sail' : weather === 'steady' ? 'ship-sail' : weather === 'rough' ? 'pack-ice' : 'beset-night';
 }
 
-/** Draw a picture at the top of the canvas (logical coordinates). */
-export function drawArt(ctx: CanvasRenderingContext2D, spec: ArtSpec): void {
-  const rows = spec.rows ?? ART_ROWS;
-  const h = rows * 8;
+/** Draw a picture into a window of the framebuffer (280 x 120 for scenes, 280 x 48 for the travel strips). */
+export function drawArt(g: Gfx, spec: ArtSpec): void {
   const scene = SCENES[spec.key] ?? SCENES['ship-sail'];
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(0, 0, LOGICAL_WIDTH, h);
-  ctx.clip();
-  scene(new Gfx(ctx, LOGICAL_WIDTH, h), spec);
-  ctx.restore();
+  scene(g, spec);
 }

@@ -33,7 +33,7 @@ import type { BurnRate, GameState, LogEntry, Pace, Person, PitchKind, RoundKind 
 import { stripKey } from '../art';
 import { nameOf, withPlain } from '../display';
 import { bar, dateWords, kv, money, pct, weeks } from '../format';
-import type { Line, MenuItem, Seg, View } from '../layout';
+import type { Line, MenuItem, StatusLine, View } from '../layout';
 import { TXT } from '../text';
 import { act, items, message, rejectedText } from './common';
 import type { Game } from './common';
@@ -57,17 +57,15 @@ export function trailView(g: Pick<Game, 'meta' | 'news' | 'state'>): { view: Vie
   const m = moneyOf(s);
   const next = nextLandmark(s);
   const low = m.runwayWeeks < T.lowRunwayStress;
-  const cashRow: Seg[] = [
-    { t: `${TXT.labels.cash} `, c: 'ice' },
-    { t: money(s.cash), c: 'amber' },
-    { t: `  ${TXT.labels.runway} `, c: 'ice' },
-    { t: weeks(m.runwayWeeks), c: low ? 'orange' : 'white' },
+  const L = TXT.labels;
+  const status: StatusLine[] = [
+    { label: L.sea, value: WEATHER_DISPLAY[s.weather].name },
+    { label: L.pace, value: PACE_DISPLAY[s.pace].name },
+    { label: L.rations, value: `${BURN_DISPLAY[s.burn].name.split(' ')[0]} (burn ${money(m.burnPerWeek)} a week)` },
+    { label: L.cash, value: `${money(s.cash)}, ${weeks(m.runwayWeeks)} of runway`, warn: low },
+    { label: L.nextShort, value: next ? `${nameOf(next)}, ${Math.round(distanceToNext(s))} ${L.points}` : S.stuck },
   ];
-  const body: Line[] = [cashRow];
-  body.push(next ? `${TXT.labels.nextShort}: ${nameOf(next)}, ${Math.round(distanceToNext(s))} ${TXT.labels.points}` : S.stuck);
-  body.push(`${WEATHER_DISPLAY[s.weather].name}. ${PACE_DISPLAY[s.pace].name}.`);
-  body.push(rationLine(s.burn, m.burnPerWeek));
-  for (const n of g.news) body.push({ text: n, color: 'ice' });
+  const body: Line[] = g.news.map((n) => ({ text: n, color: 'ice' as const }));
   const entries: [TrailChoice, string][] = [
     ['travel', S.travel],
     ['stores', S.stores],
@@ -83,7 +81,7 @@ export function trailView(g: Pick<Game, 'meta' | 'news' | 'state'>): { view: Vie
   if (s.hiringOpen) entries.push(['hire', S.hire]);
   entries.push(['leave', S.save]);
   return {
-    view: { title: date(g, s), art: { key: stripKey(s.weather), rows: 4 }, body },
+    view: { title: date(g, s), art: { key: stripKey(s.weather), rows: 6 }, body, status, columns: 2 },
     items: items(entries.map((e) => e[1])),
     ids: entries.map((e) => e[0]),
   };

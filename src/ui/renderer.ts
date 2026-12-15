@@ -1,131 +1,167 @@
 /**
- * The text grid and the picture area on one canvas. The canvas is 280 x 192 logical pixels; its backing store is
- * a whole multiple of that so text stays crisp, and the page scales it by CSS with pixelated rendering.
- * Characters sit on a 40 x 24 grid (7 x 8 logical pixels each), drawn in VT323.
+ * Puts the composed screen on the canvas. The screen is a 280 x 192 indexed framebuffer (see `compose.ts`); the
+ * canvas backing store is a whole multiple of that and the copy is done without smoothing, so every pixel stays a
+ * crisp square at any size. It also runs the clock: the typewriter reveal, the blinking cursor, the picture wipe and
+ * the gentle loops in the pictures (all still when the player asked for reduced motion).
  */
-import { drawArt } from './art';
-import { ART_ROWS, COLS, ROWS, artSpec } from './layout';
-import type { ArtSpec, Row, Seg } from './layout';
-import { LOGICAL_HEIGHT, LOGICAL_WIDTH, PALETTE } from './minigames/types';
+import { Pixels } from './art/gfx';
+import { STILL, compose, revealLength, wipe } from './compose';
+import type { Frame } from './compose';
+import { CHAR_W, LINE_H, SCREEN_H, SCREEN_W, TEXT_COLS, artSpec } from './layout';
+import type { Geometry, Row } from './layout';
 
-export const CELL_W = LOGICAL_WIDTH / COLS; // 7
-export const CELL_H = LOGICAL_HEIGHT / ROWS; // 8
+export type { Frame };
 
-export interface Frame {
-  art?: ArtSpec | string;
-  /** Text rows from the top of the text area. */
-  rows: Row[];
-  /** Highlighted menu item (drawn as inverse video). */
-  highlight?: number;
-  /** The prompt line at the bottom. */
-  prompt: Seg[];
-  /** Draw a block cursor after the prompt. */
-  cursor?: boolean;
+/** Typewriter speed in characters a second; a long page is sped up to finish within REVEAL_MAX_S. */
+export const REVEAL_CPS = 90;
+export const REVEAL_MAX_S = 1.2;
+/** The picture wipe: 8 steps over this many milliseconds. */
+export const WIPE_MS = 260;
+const FPS = 15;
+
+/** Characters shown `elapsed` seconds into a reveal of `total` characters. */
+export function revealAt(elapsed: number, total: number): number {
+  const rate = Math.max(REVEAL_CPS, total / REVEAL_MAX_S);
+  return Math.floor(elapsed * rate);
 }
 
 export class Renderer {
   readonly ctx: CanvasRenderingContext2D;
   private scale = 1;
-  private fontSize = 16;
-  private squash = 1;
-  private ascent = 6;
-  private last: Frame | null = null;
+  private readonly px = new Pixels(SCREEN_W, SCREEN_H);
+  private readonly before = new Pixels(SCREEN_W, SCREEN_H);
+  private readonly mixed = new Pixels(SCREEN_W, SCREEN_H);
+  private readonly off: HTMLCanvasElement;
+  private readonly offCtx: CanvasRenderingContext2D;
+  private readonly img: ImageData;
+  private frame: Frame | null = null;
+  private geo: Geometry | null = null;
+  private revealStart = 0;
+  private revealTotal = 0;
+  private wipeStart = -1;
+  private artKey = '';
+  private suspended = false;
+  private lastTick = 0;
+  private readonly t0 = performance.now();
 
-  constructor(readonly canvas: HTMLCanvasElement) {
+  constructor(
+    readonly canvas: HTMLCanvasElement,
+    readonly reducedMotion: boolean,
+  ) {
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas is not available');
     this.ctx = ctx;
+    this.off = document.createElement('canvas');
+    this.off.width = SCREEN_W;
+    this.off.height = SCREEN_H;
+    const oc = this.off.getContext('2d');
+    if (!oc) throw new Error('Canvas is not available');
+    this.offCtx = oc;
+    this.img = oc.createImageData(SCREEN_W, SCREEN_H);
     this.setBacking(2);
+    const loop = (now: number) => {
+      this.tick(now);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
   }
 
   /** Choose the backing resolution for a displayed width in CSS pixels. */
   fit(cssWidth: number, dpr: number): void {
-    const s = Math.max(2, Math.min(8, Math.ceil((cssWidth * dpr) / LOGICAL_WIDTH)));
+    const s = Math.max(1, Math.min(12, Math.ceil((cssWidth * dpr) / SCREEN_W - 0.01)));
     if (s !== this.scale) {
       this.setBacking(s);
-      if (this.last) this.draw(this.last);
+      this.paint();
     }
   }
 
   private setBacking(s: number): void {
     this.scale = s;
-    this.canvas.width = LOGICAL_WIDTH * s;
-    this.canvas.height = LOGICAL_HEIGHT * s;
-    this.calibrate();
+    this.canvas.width = SCREEN_W * s;
+    this.canvas.height = SCREEN_H * s;
   }
 
-  /** Work out the font size and vertical squash so VT323 fills a 7 x 8 cell. */
-  calibrate(): void {
-    const c = this.ctx;
-    c.save();
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.font = '100px VT323, monospace';
-    const adv = c.measureText('M').width / 100;
-    const h = c.measureText('H');
-    const g = c.measureText('g');
-    const asc = h.actualBoundingBoxAscent / 100;
-    const desc = g.actualBoundingBoxDescent / 100;
-    c.restore();
-    this.fontSize = adv > 0 ? CELL_W / adv : 17;
-    const glyphH = (asc + desc) * this.fontSize || 14;
-    this.squash = Math.min(1, (CELL_H - 0.5) / glyphH);
-    this.ascent = asc * this.fontSize * this.squash;
-  }
-
-  /** The context set up for mini-games: logical coordinates, no smoothing. */
+  /** The context for the mini-games: logical coordinates, no smoothing. The screens stop drawing until the next `show`. */
   logicalContext(): CanvasRenderingContext2D {
+    this.suspended = true;
     const c = this.ctx;
     c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
     c.imageSmoothingEnabled = false;
     return c;
   }
 
-  /** Which text row a logical y coordinate falls on. */
-  rowAt(y: number): number {
-    return Math.floor(y / CELL_H);
+  /** Show a frame. `fresh` starts the typewriter (a new page); otherwise only the highlight or prompt changed. */
+  show(frame: Frame, fresh: boolean): void {
+    const now = performance.now();
+    const key = artSpec(frame.view.art)?.key ?? '';
+    const changed = key !== this.artKey || this.suspended;
+    this.suspended = false;
+    if (fresh) {
+      this.revealStart = now;
+      this.revealTotal = this.reducedMotion ? 0 : revealLength(frame.rows);
+    }
+    if (changed && !this.reducedMotion && this.frame) {
+      this.before.data.set(this.px.data);
+      this.wipeStart = now;
+    }
+    this.artKey = key;
+    this.frame = frame;
+    this.paint(now);
   }
 
-  draw(frame: Frame): void {
-    this.last = frame;
-    const c = this.logicalContext();
-    c.fillStyle = PALETTE.black;
-    c.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
-    const art = artSpec(frame.art);
-    const top = art ? (art.rows ?? ART_ROWS) : 0;
-    if (art) drawArt(c, art);
-    c.font = `${this.fontSize}px VT323, monospace`;
-    c.textBaseline = 'alphabetic';
-    c.textAlign = 'left'; // the mini-games leave their own alignment on the shared context
-    frame.rows.forEach((row, i) => this.drawRow(row, top + i, row.item !== undefined && row.item === frame.highlight));
-    this.drawRow({ segs: frame.prompt }, ROWS - 1, false);
-    if (frame.cursor) {
-      const len = frame.prompt.reduce((n, s) => n + s.t.length, 0);
-      c.fillStyle = PALETTE.white;
-      c.fillRect(Math.min(len, COLS - 1) * CELL_W, (ROWS - 1) * CELL_H + 1, CELL_W - 1, CELL_H - 2);
-    }
+  /** True while the typewriter is still running. */
+  revealing(now = performance.now()): boolean {
+    return this.revealTotal > 0 && revealAt((now - this.revealStart) / 1000, this.revealTotal) < this.revealTotal;
   }
 
-  private drawRow(row: Row, r: number, inverse: boolean): void {
-    const c = this.ctx;
-    const y = r * CELL_H;
-    const len = row.segs.reduce((n, s) => n + s.t.length, 0);
-    if (inverse) {
-      c.fillStyle = PALETTE.ice;
-      c.fillRect(0, y, LOGICAL_WIDTH, CELL_H);
-    }
-    let col = row.center ? Math.max(0, Math.floor((COLS - len) / 2)) : 0;
-    for (const seg of row.segs) {
-      c.fillStyle = inverse ? PALETTE.black : PALETTE[seg.c ?? 'white'];
-      for (const ch of seg.t) {
-        if (ch !== ' ') {
-          c.save();
-          c.translate(col * CELL_W, y + this.ascent + 0.5);
-          c.scale(1, this.squash);
-          c.fillText(ch, 0, 0);
-          c.restore();
-        }
-        col++;
+  /** Show the whole page at once (ENTER or a tap during the reveal). */
+  finishReveal(): void {
+    this.revealTotal = 0;
+    this.wipeStart = -1;
+    this.paint();
+  }
+
+  /** The menu item under a logical point, if any. */
+  itemAt(x: number, y: number): number | undefined {
+    if (!this.geo || !this.frame) return undefined;
+    const i = Math.floor((y - this.geo.textY) / LINE_H);
+    const row: Row | undefined = this.frame.rows[i];
+    if (!row || i >= this.geo.rows - 1) return undefined;
+    const col = Math.floor((x - CHAR_W) / CHAR_W);
+    if (row.item2 !== undefined && col >= (row.split ?? TEXT_COLS)) return row.item2;
+    return row.item;
+  }
+
+  private tick(now: number): void {
+    if (this.suspended || !this.frame) return;
+    const busy = this.revealing(now) || this.wipeStart >= 0;
+    if (this.reducedMotion && !busy) return;
+    if (now - this.lastTick < 1000 / FPS && !busy) return;
+    this.paint(now);
+  }
+
+  private paint(now = performance.now()): void {
+    if (!this.frame || this.suspended) return;
+    this.lastTick = now;
+    const t = this.reducedMotion ? 0 : (now - this.t0) / 1000;
+    const reveal = this.revealTotal > 0 ? revealAt((now - this.revealStart) / 1000, this.revealTotal) : Infinity;
+    const look = this.reducedMotion ? STILL : { t, reveal, cursorOn: Math.floor(t * 2.5) % 2 === 0 };
+    this.geo = compose(this.px, this.frame, look);
+    let shown = this.px;
+    if (this.wipeStart >= 0) {
+      const step = Math.floor(((now - this.wipeStart) / WIPE_MS) * 8) + 1;
+      if (step >= 8) this.wipeStart = -1;
+      else {
+        wipe(this.before, this.px, this.mixed, step);
+        shown = this.mixed;
       }
     }
+    shown.toRGBA(this.img.data);
+    this.offCtx.putImageData(this.img, 0, 0);
+    const c = this.ctx;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.imageSmoothingEnabled = false;
+    c.drawImage(this.off, 0, 0, this.canvas.width, this.canvas.height);
+    this.canvas.dataset.settled = this.revealing(now) || this.wipeStart >= 0 ? 'no' : 'yes';
   }
 }

@@ -36,7 +36,8 @@ with sync_playwright() as p:
     errors: list[str] = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(f'{origin}/farthest-round/')
-    page.wait_for_selector('#controls[data-kind]')
+    page.wait_for_selector('#controls[data-kind]', state='attached')
+    page.wait_for_timeout(500)
     text = page.text_content('#live') or ''
     font_ok = page.evaluate("document.fonts.check('16px VT323') && [...document.fonts].some(f => f.family.includes('VT323') && f.status === 'loaded')")
     browser.close()

@@ -8,7 +8,7 @@ import { artKeyFor, SCENES } from '../src/ui/art';
 import { exitName } from '../src/ui/display';
 import { dateWords, fill, kv, money, moneyShort, num, weeks } from '../src/ui/format';
 import { cmdToEvent, keyToCmd, tapToLogical } from '../src/ui/input';
-import { COLS, paginate, plainText, rowLength, textRows, windowRows, wrap } from '../src/ui/layout';
+import { COLS, TEXT_COLS, paginate, plainText, rowLength, textRows, windowRows, wrap } from '../src/ui/layout';
 import type { MenuItem } from '../src/ui/layout';
 import { MenuModel } from '../src/ui/menu';
 import { LOG_KEY, MemoryStorage, SAVE_KEY, SaveStore } from '../src/ui/save';
@@ -42,14 +42,18 @@ describe('layout', () => {
   });
 
   it('gives a screen with a picture fewer rows', () => {
-    expect(textRows({ art: 'ship-sail' })).toBe(12);
-    expect(textRows({ art: { key: 'x', rows: 4 } })).toBe(19);
-    expect(textRows({})).toBe(23);
+    // a scene: the caption box under the picture holds 9 rows and the prompt
+    expect(textRows({ art: 'ship-sail' })).toBe(9);
+    // the travel screen: strip, dialog box, white status panel
+    expect(textRows({ art: { key: 'x', rows: 6 }, status: [{ label: 'Next', value: 'somewhere' }] })).toBeLessThan(textRows({ art: { key: 'x', rows: 6 }, status: [] }));
+    // a text screen: one box over the whole screen; a title on the name plate costs a few pixels
+    expect(textRows({})).toBe(21);
+    expect(textRows({ title: 'A title' })).toBe(20);
   });
 
   it('wraps a long title instead of overflowing', () => {
     const pages = paginate({ title: 'A title that is much longer than forty columns can hold' });
-    expect(pages[0].rows.every((r) => rowLength(r) <= COLS)).toBe(true);
+    expect(pages[0].rows.every((r) => rowLength(r) <= TEXT_COLS)).toBe(true);
   });
 
   it('scrolls a menu longer than the screen around the highlight', () => {
@@ -107,9 +111,9 @@ describe('formatting', () => {
     expect(weeks(999)).toBe('no limit');
   });
 
-  it('aligns label and value to 40 columns', () => {
+  it('aligns label and value to the 38 columns inside a box', () => {
     const segs = kv('Cash', '$1,200');
-    expect(segs.map((s) => s.t).join('').length).toBe(COLS);
+    expect(segs.map((s) => s.t).join('').length).toBe(TEXT_COLS);
   });
 
   it('fills templates and writes dates with the season', () => {
@@ -213,9 +217,9 @@ describe('other screens fit the grid', () => {
   it('shows every background and the comparison table', () => {
     for (const bg of BACKGROUNDS) {
       checkScreen({ title: bg.name, body: backgroundDetail(bg) }, [{ label: TXT.setup.beThis(bg.name) }, { label: TXT.setup.seeList }]);
-      expect(compareRow(bg).length).toBeLessThanOrEqual(COLS);
+      expect(compareRow(bg).length).toBeLessThanOrEqual(TEXT_COLS);
     }
-    expect(COMPARE_HEAD.length).toBeLessThanOrEqual(COLS);
+    expect(COMPARE_HEAD.length).toBeLessThanOrEqual(TEXT_COLS);
   });
 
   it('shows the ship log (empty and full), the learn screen and the title menu', async () => {

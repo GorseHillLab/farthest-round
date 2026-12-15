@@ -1,42 +1,92 @@
 /**
- * The on-screen buttons under the picture (large, for phones) and the text box for names and numbers.
- * Every button sends the same commands the keyboard does.
+ * The on-screen buttons (big, for phones) and the text box for names and numbers. Every button sends the same
+ * commands the keyboard does. Button labels are drawn in the game's own pixel font (a little canvas in each
+ * button), with the words also in the button's text for screen readers and scripts.
  */
+import { GLYPH_H, GLYPH_W, glyph } from './font';
 import type { Cmd, Input } from './input';
+import { wrap } from './layout';
+import { PALETTE } from './minigames/types';
 import { TXT } from './text';
 
 export type ControlSpec =
   | { kind: 'none' }
   | { kind: 'pause' }
-  | { kind: 'menu'; labels: string[]; disabled: boolean[]; highlight: number; canCancel: boolean }
+  | { kind: 'menu'; labels: string[]; disabled: boolean[]; highlight: number; canCancel: boolean; columns?: 1 | 2 }
   | { kind: 'ask'; label: string; numeric: boolean; value: string; maxLength: number }
   | { kind: 'pad' };
 
-/** Menus up to this long get one wide button per item; longer ones get a number pad. */
-export const WIDE_BUTTONS_MAX = 6;
+/** Menus up to this long get one labelled button per item; longer ones get a number pad. */
+export const WIDE_BUTTONS_MAX = 12;
+
+/** CSS pixels per font pixel for button labels. */
+const LABEL_PX = 1.5;
+
+/** A label in the pixel font, wrapped to `cols` columns, as a crisp canvas. */
+export function pixelLabel(text: string, cols: number, color: string): HTMLCanvasElement {
+  const dpr = window.devicePixelRatio || 1;
+  const k = Math.max(1, Math.round(LABEL_PX * dpr));
+  const lines = wrap(text, Math.max(8, cols));
+  const width = Math.max(...lines.map((l) => l.length)) * GLYPH_W - 1;
+  const c = document.createElement('canvas');
+  c.width = width * k;
+  c.height = (lines.length * (GLYPH_H + 2) - 2) * k;
+  c.style.width = `${c.width / dpr}px`;
+  c.style.height = `${c.height / dpr}px`;
+  c.setAttribute('aria-hidden', 'true');
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = color;
+    lines.forEach((line, li) => {
+      for (let n = 0; n < line.length; n++) {
+        const g = glyph(line[n]);
+        for (let r = 0; r < GLYPH_H; r++) {
+          for (let b = 0; b < GLYPH_W; b++) if (g[r] & (1 << (GLYPH_W - 1 - b))) ctx.fillRect((n * GLYPH_W + b) * k, (li * (GLYPH_H + 2) + r) * k, k, k);
+        }
+      }
+    });
+  }
+  return c;
+}
 
 export class Controls {
   /** Called whenever the text box changes. */
   onText: (value: string) => void = () => {};
   private entry: HTMLInputElement | null = null;
+  private spec: ControlSpec = { kind: 'none' };
 
   constructor(
     private readonly root: HTMLElement,
     private readonly input: Input,
   ) {}
 
-  private button(label: string, cmd: Cmd, cls = '', aria?: string): HTMLButtonElement {
+  /** Columns of label text that fit a button `share` of the panel wide. */
+  private cols(share = 1): number {
+    const w = this.root.clientWidth || 320;
+    return Math.floor((w * share - 28) / (GLYPH_W * LABEL_PX));
+  }
+
+  private button(label: string, cmd: Cmd, cls = '', opts: { aria?: string; cols?: number; color?: string } = {}): HTMLButtonElement {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = `btn ${cls}`.trim();
-    b.textContent = label;
-    if (aria) b.setAttribute('aria-label', aria);
+    const words = document.createElement('span');
+    words.className = 'sr-only';
+    words.textContent = label;
+    b.append(pixelLabel(label, opts.cols ?? this.cols(), opts.color ?? PALETTE.white), words);
+    if (opts.aria) b.setAttribute('aria-label', opts.aria);
     // pointerdown would fire before focus; a click also works for keyboard activation
     b.addEventListener('click', () => this.input.send(cmd));
     return b;
   }
 
+  /** Draw the buttons again (the panel changed size). */
+  refit(): void {
+    if (this.spec.kind !== 'ask') this.set(this.spec);
+  }
+
   set(spec: ControlSpec): void {
+    this.spec = spec;
     this.root.replaceChildren();
     this.entry = null;
     this.root.dataset.kind = spec.kind;
@@ -61,17 +111,24 @@ export class Controls {
   private menu(spec: Extract<ControlSpec, { kind: 'menu' }>): void {
     const n = spec.labels.length;
     if (n <= WIDE_BUTTONS_MAX) {
+      const two = spec.columns === 2 || (n > 6 && spec.labels.every((l) => l.length <= 18));
+      const list = document.createElement('div');
+      list.className = two ? 'choices two' : 'choices';
       spec.labels.forEach((label, i) => {
-        const b = this.button(`${i + 1}. ${label}`, { type: 'pick', index: i }, 'wide' + (i === spec.highlight ? ' on' : ''));
+        const b = this.button(`${i + 1}. ${label}`, { type: 'pick', index: i }, 'wide' + (i === spec.highlight ? ' on' : ''), {
+          cols: this.cols(two ? 0.5 : 1),
+          color: spec.disabled[i] ? PALETTE.violet : PALETTE.white,
+        });
         b.disabled = spec.disabled[i];
         b.dataset.choice = String(i + 1);
-        this.root.append(b);
+        list.append(b);
       });
+      this.root.append(list);
     } else {
       const grid = document.createElement('div');
       grid.className = 'numpad';
       for (let i = 0; i < n; i++) {
-        const b = this.button(String(i + 1), { type: 'pick', index: i }, 'num' + (i === spec.highlight ? ' on' : ''), `Choice ${i + 1}: ${spec.labels[i]}`);
+        const b = this.button(String(i + 1), { type: 'pick', index: i }, 'num' + (i === spec.highlight ? ' on' : ''), { aria: `Choice ${i + 1}: ${spec.labels[i]}` });
         b.disabled = spec.disabled[i];
         b.dataset.choice = String(i + 1);
         grid.append(b);
@@ -93,8 +150,11 @@ export class Controls {
       this.input.send({ type: 'enter' });
     });
     const label = document.createElement('label');
-    label.textContent = spec.label;
     label.htmlFor = 'entry-text';
+    const words = document.createElement('span');
+    words.className = 'sr-only';
+    words.textContent = spec.label;
+    label.append(pixelLabel(spec.label, this.cols(), PALETTE.ice), words);
     const field = document.createElement('input');
     field.id = 'entry-text';
     field.type = 'text';
@@ -107,7 +167,10 @@ export class Controls {
     const go = document.createElement('button');
     go.type = 'submit';
     go.className = 'btn primary';
-    go.textContent = TXT.chrome.submit;
+    const goWords = document.createElement('span');
+    goWords.className = 'sr-only';
+    goWords.textContent = TXT.chrome.submit;
+    go.append(pixelLabel(TXT.chrome.submit, 12, PALETTE.white), goWords);
     form.append(label, field, go);
     this.root.append(form);
     this.entry = field;
@@ -117,14 +180,11 @@ export class Controls {
   private pad(): void {
     const pad = document.createElement('div');
     pad.className = 'dpad';
-    const mk = (label: string, cmd: Cmd, cls: string) => {
-      const b = this.button(label, cmd, `pad ${cls}`);
-      pad.append(b);
-    };
-    mk('^', { type: 'up' }, 'up');
-    mk('<', { type: 'left' }, 'left');
-    mk('v', { type: 'down' }, 'down');
-    mk('>', { type: 'right' }, 'right');
+    const mk = (label: string, cmd: Cmd, cls: string, aria?: string) => pad.append(this.button(label, cmd, `pad ${cls}`, { aria, cols: 10 }));
+    mk('↑', { type: 'up' }, 'up', 'Up');
+    mk('←', { type: 'left' }, 'left', 'Left');
+    mk('↓', { type: 'down' }, 'down', 'Down');
+    mk('→', { type: 'right' }, 'right', 'Right');
     mk(TXT.chrome.actionButton, { type: 'space' }, 'act');
     this.root.append(pad);
   }

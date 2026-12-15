@@ -72,7 +72,16 @@ class Bot:
         safe = re.sub(r'[^a-z0-9]+', '-', re.sub(r'week \d+', 'week', name.lower())).strip('-')[:40]
         if safe and safe not in self.seen:
             self.seen.add(safe)
+            self.settle()
             self.page.screenshot(path=str(self.out / f'{self.label}-{len(self.seen):02d}-{safe}.png'))
+
+    def settle(self):
+        """Wait for the typewriter and the picture wipe to finish, so the screenshot shows the whole screen."""
+        try:
+            self.page.wait_for_function("document.getElementById('game')?.dataset.settled !== 'no'", timeout=3000)
+        except Exception:
+            pass
+        self.page.wait_for_timeout(60)
 
     def find(self, items, pattern: str):
         for n, label in items:
@@ -146,7 +155,7 @@ class Bot:
         self.trail_visits += 1
         if self.label == 'pitch' and self.once('forced-pitch') and self.find(items, 'Make a pitch'):
             return self.find(items, 'Make a pitch')
-        for key, pat in [('stores', "ship's stores"), ('map', r'map$'), ('pace', 'Change pace'), ('rations', 'Change rations'), ('perks', 'morale supplies'), ('talk', 'Talk to the company')]:
+        for key, pat in [('stores', "ship's stores"), ('map', r'map$'), ('pace', 'Change pace'), ('rations', 'Change rations'), ('perks', 'Morale perks'), ('talk', 'Talk to crew')]:
             if self.once('trail-' + key):
                 n = self.find(items, pat)
                 if n:
@@ -154,8 +163,8 @@ class Bot:
         week_hint = self.trail_visits
         if week_hint > 10 and week_hint % 7 == 0 and self.find(items, 'Make a pitch'):
             return self.find(items, 'Make a pitch')
-        if week_hint == 20 and self.find(items, 'Take on crew'):
-            return self.find(items, 'Take on crew')
+        if week_hint == 20 and self.find(items, 'Hire crew'):
+            return self.find(items, 'Hire crew')
         return self.find(items, r'^Sail on$')
 
     def stop(self, items):
@@ -237,7 +246,7 @@ def main() -> int:
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
         page.goto(args.url)
-        page.wait_for_selector('#controls[data-kind]')
+        page.wait_for_selector('#controls[data-kind]', state='attached')
         bot = Bot(page, out, args.taps, args.scenario or args.viewport, args.cofounders, args.background, not args.no_lean)
         bot.trace = args.trace
         ended = False
