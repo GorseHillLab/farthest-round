@@ -50,7 +50,7 @@ export const BACKGROUNDS: Background[] = [
     skills: skills(2, 3, 4, 4, 1),
     network: 4,
     quirk: 'Fundraising goes faster; you are slow to hear "stop".',
-    mods: mods({ pitchBonus: 0.07, fundraise: 1.05, gambleBonus: -0.03 }),
+    mods: mods({ pitchBonus: 0.05, fundraise: 1.03, gambleBonus: -0.03 }),
     traits: [],
   },
   {
@@ -146,7 +146,7 @@ export const BACKGROUNDS: Background[] = [
     skills: skills(3, 2, 1, 1, 1),
     network: 1,
     quirk: 'Scrappy: cheaper to run; fewer connections.',
-    mods: mods({ burn: 0.88, fundraise: 0.92 }),
+    mods: mods({ burn: 0.8, fundraise: 0.92 }),
     traits: [],
   },
   {
@@ -194,7 +194,7 @@ export const BACKGROUNDS: Background[] = [
     skills: skills(1, 1, 1, 1, 1),
     network: 1,
     quirk: 'The hardest start; the biggest score.',
-    mods: mods({ burn: 0.92 }),
+    mods: mods({ burn: 0.75, pitchBonus: 0.04 }),
     pickFocus: true,
     traits: [],
   },

@@ -20,7 +20,7 @@ export const LANDMARKS: Landmark[] = [
   {
     id: 'preseed-river', name: 'The Pre-seed River', kind: 'river', at: 380, picture: 'river-preseed',
     text: 'The money you started with is running out. The far bank is a first real round. How do you get across?',
-    river: river({ skill: 'financeOps', difficulty: 0.45, vendorCost: 6000, hackDebt: 6, failure: { cashLoss: 8000, weeksLost: 2, morale: 6, tractionLoss: 25 } }),
+    river: river({ skill: 'financeOps', difficulty: 0.6, vendorCost: 8000, hackDebt: 6, failure: { cashLoss: 15000, weeksLost: 3, morale: 8, tractionLoss: 40 } }),
   },
   { id: 'first-paying-customer', name: 'First Paying Customer', kind: 'milestone', at: 450, picture: 'first-customer', text: 'Someone paid real money. You will frame the first invoice.', onArrive: [{ type: 'flag', flag: 'revenue-on' }, { type: 'customers', amount: 5 }, { type: 'morale', amount: 6 }] },
   { id: 'seed-round', name: 'The Seed Round', kind: 'milestone', at: 520, picture: 'seed-round', text: 'Seed investors are hiring-curious. From here you can hire your first people, if you can pay them.', onArrive: [{ type: 'openHiring' }] },
@@ -37,26 +37,26 @@ export const LANDMARKS: Landmark[] = [
   {
     id: 'compliance-river', name: 'The Compliance River', kind: 'river', at: 800, picture: 'river-compliance',
     text: 'Forms, audits and a very polite stranger from a regulator. It is wide, grey and mostly paperwork.',
-    river: river({ skill: 'financeOps', difficulty: 0.5, vendorCost: 15000, hackDebt: 8, failure: { cashLoss: 15000, weeksLost: 3, morale: 6, tractionLoss: 30 } }),
+    river: river({ skill: 'financeOps', difficulty: 0.62, vendorCost: 30000, hackDebt: 8, failure: { cashLoss: 40000, weeksLost: 4, morale: 8, tractionLoss: 50 } }),
   },
   { id: 'series-a', name: 'Series A', kind: 'milestone', at: 880, picture: 'series-a', text: 'Bigger investors are circling and the questions are about growth, not hope.' },
   { id: 'scaling-desert', name: 'The Scaling Desert', kind: 'milestone', at: 960, picture: 'desert', text: 'More people, more meetings, less shade. Culture does not scale on its own.', onArrive: [{ type: 'morale', amount: -6 }, { type: 'friction', amount: 8 }] },
   {
     id: 'rewrite-river', name: 'The Rewrite River', kind: 'river', at: 1000, routes: ['pivot'], picture: 'river-rewrite',
     text: 'The new idea needs new foundations. The water is cold and the current is strong.',
-    river: river({ skill: 'engineering', difficulty: 0.55, vendorCost: 20000, hackDebt: 12, failure: { cashLoss: 18000, weeksLost: 3, morale: 8, tractionLoss: 30 } }),
+    river: river({ skill: 'engineering', difficulty: 0.65, vendorCost: 40000, hackDebt: 12, failure: { cashLoss: 40000, weeksLost: 4, morale: 10, tractionLoss: 50 } }),
   },
   {
     id: 'valley-of-death', name: 'The Valley of Death', kind: 'river', at: 1050, picture: 'valley',
     text: 'The money from the last round is thin and the next is not signed. This is the long gap, and it kills good companies.',
-    river: river({ skill: 'sales', difficulty: 0.58, vendorCost: 40000, hackDebt: 10, failure: { cashLoss: 25000, weeksLost: 4, morale: 8, tractionLoss: 40 } }),
+    river: river({ skill: 'sales', difficulty: 0.7, vendorCost: 80000, hackDebt: 10, failure: { cashLoss: 100000, weeksLost: 6, morale: 12, tractionLoss: 70 } }),
   },
   { id: 'new-market', name: 'The New Market', kind: 'milestone', at: 1080, routes: ['pivot'], picture: 'new-market', text: 'The new customers are real. The old ones are a story you tell at parties.', onArrive: [{ type: 'product', amount: 10 }, { type: 'customers', amount: 20 }, { type: 'morale', amount: 5 }] },
   { id: 'competitor-canyon', name: 'Competitor Canyon', kind: 'milestone', at: 1140, picture: 'canyon', text: 'A bigger company noticed you. It is not a compliment.', forceEvent: 'competitor-copy' },
   {
     id: 'down-round-gap', name: 'The Down-Round Gap', kind: 'river', at: 1230, picture: 'river-down-round',
     text: 'The market cooled and last year\'s price tag looks brave. Cross it with a plan, not a prayer.',
-    river: river({ skill: 'financeOps', difficulty: 0.5, vendorCost: 30000, hackDebt: 8, failure: { cashLoss: 25000, weeksLost: 3, morale: 8, tractionLoss: 35 } }),
+    river: river({ skill: 'financeOps', difficulty: 0.62, vendorCost: 60000, hackDebt: 8, failure: { cashLoss: 80000, weeksLost: 5, morale: 10, tractionLoss: 60 } }),
   },
   {
     id: 'acquisition-offer', name: 'The Acquisition Offer', kind: 'fork', at: 1320, picture: 'acquisition',

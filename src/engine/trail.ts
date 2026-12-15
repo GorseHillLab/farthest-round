@@ -154,7 +154,7 @@ export function tickWeek(s: GameState, mode: TickMode, log: Log): void {
 /** Out of cash: an emergency bridge from friends and insiders is offered, if any are left; otherwise the company closes. */
 export function cashRunsOut(s: GameState, log: Log): void {
   if (s.result || s.offer) return;
-  if (s.bridgesUsed >= T.maxBridges) {
+  if (s.bridgesUsed >= T.maxBridges || s.rounds.length === 0) {
     endRun(s, 'shutdown', 'out-of-cash', log);
     return;
   }

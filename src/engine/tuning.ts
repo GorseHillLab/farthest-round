@@ -12,7 +12,7 @@ export const T = {
   weatherEvery: 6, // weeks between weather re-rolls
 
   // ---- traction per week
-  baseTraction: 17,
+  baseTraction: 5,
   pace: { sustainable: 1, crunch: 1.3, 'death-march': 1.6 } as Record<Pace, number>,
   activityTractionMult: 0.4, // a pitch or fort week
   coverageWeight: 0.55, // how much skill coverage matters (0..1)
@@ -33,16 +33,18 @@ export const T = {
   restDebtRelief: 6,
   repairAutoSpend: 600, // dollars per week the repair fund spends to cut debt
   repairDebtPerDollar: 1 / 600,
-  customersPerTraction: 0.9,
+  customersPerTraction: 0.3,
   customerChurn: 0.012, // per week
-  weeklyRevenuePerCustomer: 90,
+  weeklyRevenuePerCustomer: 50,
   equipmentDecay: 0.6, // condition points per week
-  enterpriseWeeklyRevenue: 1200,
+  enterpriseWeeklyRevenue: 600,
   revenueFlag: 'revenue-on', // set at First Paying Customer
 
   // ---- money
-  founderSalary: 800,
-  fixedWeekly: 700, // rent, accounting, insurance
+  founderSalary: 1500,
+  fixedWeekly: 1600,
+  overheadPerPerson: 250, // laptop, software and admin per head per week
+  bootstrapMult: 0.55, // founders live frugally and work from the kitchen until the first round closes
   coworkRentSaving: 350,
   serverBase: 150,
   serverPerCustomer: 1.2,
@@ -116,27 +118,29 @@ export const T = {
   baseDeliveryCapacity: 1,
 
   // ---- funding
-  roundMinTraction: { preseed: 120, seed: 450, 'series-a': 880, bridge: 0, 'down-round': 0 } as Record<RoundKind, number>,
+  roundMinTraction: { preseed: 80, seed: 450, 'series-a': 880, bridge: 0, 'down-round': 0 } as Record<RoundKind, number>,
   roundBasePre: { preseed: 1_800_000, seed: 6_000_000, 'series-a': 26_000_000, bridge: 0, 'down-round': 0 } as Record<RoundKind, number>,
   roundMaxDilution: { preseed: 12, seed: 20, 'series-a': 22, bridge: 14, 'down-round': 30 } as Record<RoundKind, number>,
   roundMinDilution: { preseed: 5, seed: 10, 'series-a': 12, bridge: 6, 'down-round': 18 } as Record<RoundKind, number>,
   downRoundFactor: 0.55,
   downRoundMorale: -10,
   downRoundReputation: -8,
-  bridgeWeeks: 14, // an emergency bridge funds this many weeks of gross burn
-  bridgeDilution: [10, 15, 22],
+  bridgeWeeks: 10, // an emergency bridge funds this many weeks of gross burn
+  bridgeDilution: [12, 20],
   bridgeMorale: -6,
-  maxBridges: 3,
-  investorCooldown: 5,
-  enterpriseCooldown: 4,
+  maxBridges: 2,
+  investorCooldown: 8,
+  enterpriseCooldown: 6,
   pitchMarketingCost: 2500,
+  pitchFatigue: 0.06, // each failed investor pitch lowers the next ones' quality for a while
+  pitchFatigueWeeks: 12,
   pitchFailMorale: -3,
   pitchFailReputation: -2,
-  investorPass: 0.5, // quality needed for a term sheet (plus round hardness)
-  roundHardness: { preseed: 0, seed: 0.04, 'series-a': 0.1, bridge: -0.1, 'down-round': -0.2 } as Record<RoundKind, number>,
+  investorPass: 0.66, // quality needed for a term sheet (plus round hardness)
+  roundHardness: { preseed: -0.12, seed: 0.04, 'series-a': 0.18, bridge: -0.1, 'down-round': -0.2 } as Record<RoundKind, number>,
   weatherFundraise: { 'bull-run': 1.3, steady: 1, rough: 0.75, 'funding-winter': 0.5 } as Record<Weather, number>,
   weatherFundraisePass: { 'bull-run': -0.05, steady: 0, rough: 0.05, 'funding-winter': 0.1 } as Record<Weather, number>,
-  weeksOfBurnCap: 104, // investors cap checks at this many weeks of gross burn per round
+  weeksOfBurnCap: 78, // investors cap checks at this many weeks of gross burn per round
   minCheck: { preseed: 120_000, seed: 600_000, 'series-a': 3_000_000, bridge: 100_000, 'down-round': 800_000 } as Record<RoundKind, number>,
   negotiateBase: 0.35,
   negotiateUp: 0.1,
@@ -144,11 +148,11 @@ export const T = {
   negotiateWithdraw: 0.3, // chance a failed negotiation withdraws the offer
   friendsFamilyAmount: 40_000,
   friendsFamilyDilution: 4,
-  cofounderSavingsShare: 0.25,
+  cofounderSavingsShare: 0.1,
 
   // ---- enterprise pitch
-  enterpriseContract: 0.62,
-  enterprisePilot: 0.4,
+  enterpriseContract: 0.7,
+  enterprisePilot: 0.5,
   pilotCash: 8000,
   pilotReputation: 3,
 
@@ -183,7 +187,7 @@ export const T = {
   riverMinFail: 0.05,
 
   // ---- events
-  eventChance: 0.34,
+  eventChance: 0.45,
   eventFreeWeeks: 4,
   gambleMin: 0.05,
   gambleMax: 0.95,
@@ -198,8 +202,8 @@ export const T = {
   seasonBias: [1.15, 1, 0.9, 1.05], // weight on bull-run and steady by quarter (Q1..Q4)
 
   // ---- score and exits
-  ipoMinProduct: 55,
-  ipoMinRevenueWeekly: 40_000,
+  ipoMinProduct: 45,
+  ipoMinRevenueWeekly: 25_000,
   ipoRevenueMultiple: 9, // x annual revenue
   ipoValuationFloor: 1.6, // x last valuation
   acquisitionRevenueMultiple: 5,

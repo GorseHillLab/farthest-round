@@ -105,7 +105,7 @@ export function runPitch(s: GameState, kind: PitchKind, performance: number, rou
     const q = investorQuality(s, r, perf);
     const terms = roundTerms(s, r, q);
     if (!terms) {
-      failPitch(s);
+      failPitch(s, true);
       log.push({ type: 'pitch', kind, outcome: 'pass', quality: q, capped: false });
       return { ok: true };
     }
@@ -138,7 +138,8 @@ export function runPitch(s: GameState, kind: PitchKind, performance: number, rou
   return { ok: true };
 }
 
-function failPitch(s: GameState): void {
+function failPitch(s: GameState, investor = false): void {
+  if (investor) s.modifiers.push({ key: 'fundraise', amount: -T.pitchFatigue, until: s.week + T.pitchFatigueWeeks });
   for (const p of s.team) if (p.active) p.morale = clamp(p.morale + T.pitchFailMorale, 0, 100);
   s.reputation = clamp(s.reputation + T.pitchFailReputation, 0, 100);
 }

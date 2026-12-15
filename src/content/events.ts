@@ -130,9 +130,9 @@ export const EVENTS: GameEvent[] = [
     title: 'An acqui-hire offer',
     text: 'A larger company wants your team, not your product. The offer is kind, quick and smaller than you imagined.',
     lesson: 'An acqui-hire can be a soft landing. Compare it with your real runway, and with your pride.',
-    weight: 0.35,
+    weight: 0.1,
     cooldownWeeks: 60,
-    conditions: [{ stat: 'week', op: '>=', value: 40 }, { stat: 'runwayWeeks', op: '<=', value: 30 }],
+    conditions: [{ stat: 'week', op: '>=', value: 40 }, { stat: 'runwayWeeks', op: '<=', value: 20 }],
     choices: [
       { label: 'Accept', text: 'You sign. The team lands softly and the product is retired.', effects: [{ type: 'exit', exit: 'acquisition', valueMultiple: 3 }] },
       { label: 'Decline politely', text: 'You say not yet. The team notices you said it.', effects: [{ type: 'morale', amount: 3 }, { type: 'reputation', amount: 1 }] },

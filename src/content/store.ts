@@ -14,10 +14,10 @@ export const STORE_ITEMS: StoreItem[] = [
 
 /** First hires after the seed round. */
 export const HIRE_TEMPLATES: HireTemplate[] = [
-  { kind: 'engineer', title: 'First engineer', skills: { engineering: 4, product: 1, sales: 0, financeOps: 0, designCraft: 1 }, salary: 2100, grant: 0.8 },
-  { kind: 'designer', title: 'First designer', skills: { engineering: 1, product: 2, sales: 0, financeOps: 0, designCraft: 4 }, salary: 1900, grant: 0.7 },
-  { kind: 'salesperson', title: 'First salesperson', skills: { engineering: 0, product: 1, sales: 4, financeOps: 1, designCraft: 0 }, salary: 2000, grant: 0.7 },
-  { kind: 'generalist', title: 'Generalist', skills: { engineering: 1, product: 2, sales: 1, financeOps: 3, designCraft: 1 }, salary: 1700, grant: 0.5 },
+  { kind: 'engineer', title: 'First engineer', skills: { engineering: 4, product: 1, sales: 0, financeOps: 0, designCraft: 1 }, salary: 3000, grant: 0.8 },
+  { kind: 'designer', title: 'First designer', skills: { engineering: 1, product: 2, sales: 0, financeOps: 0, designCraft: 4 }, salary: 2700, grant: 0.7 },
+  { kind: 'salesperson', title: 'First salesperson', skills: { engineering: 0, product: 1, sales: 4, financeOps: 1, designCraft: 0 }, salary: 2800, grant: 0.7 },
+  { kind: 'generalist', title: 'Generalist', skills: { engineering: 1, product: 2, sales: 1, financeOps: 3, designCraft: 1 }, salary: 2400, grant: 0.5 },
 ];
 
 /** Invented first names and surnames for hires and sample cofounders. */
