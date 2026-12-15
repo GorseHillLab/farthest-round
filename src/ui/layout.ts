@@ -180,7 +180,8 @@ function baseGeometry(view: View, mode: Mode, rowsUsed: number): Omit<Geometry, 
       // a short caption gets 9-pixel lines when they still fit the tallest caption box
       const roomy = rowsUsed > 0 && (rowsUsed + 2) * 9 <= SCENE_ROWS_MAX * LINE_H;
       const inner = roomy ? Math.max(SCENE_ROWS_MIN * LINE_H, (rowsUsed + 2) * 9) : n * LINE_H;
-      const y0 = SCREEN_H - (inner + 2 * BOX_PAD);
+      // the box always reaches up over the foot of the picture, so no black gap opens between them
+      const y0 = Math.min(PICTURE_H - 8, SCREEN_H - (inner + 2 * BOX_PAD));
       return { mode, art: art && { spec: art, y: 0, h: PICTURE_H, srcY: 0 }, box: { x0: 0, y0, x1: SCREEN_W, y1: SCREEN_H }, plate, textY: y0 + BOX_PAD, rows: n };
     }
     case 'strip': {
@@ -338,7 +339,9 @@ export function paginate(view: View, items: MenuItem[] = []): Page[] {
     const mode = modeFor(pages.length);
     const cap = capacity(view, mode);
     // a blank row between the text and the menu, unless the text ends with a lead-in such as "You may:"
-    const sep = menu.length > 0 && body.length > 0 && !rowText(body[body.length - 1]).trimEnd().endsWith(':') ? 1 : 0;
+    // (and when dropping it is what lets the page fit)
+    const tight = body.length + menu.length === cap;
+    const sep = menu.length > 0 && body.length > 0 && !tight && !rowText(body[body.length - 1]).trimEnd().endsWith(':') ? 1 : 0;
     if (body.length + sep + menu.length <= cap || body.length === 0) {
       const rows = [...body];
       if (sep) rows.push({ segs: [] });

@@ -30,11 +30,13 @@ with sync_playwright() as p:
             page.wait_for_function(SETTLED)
             page.screenshot(path=str(out / f'{vp}-history-{n + 1}.png'))
             page.keyboard.press('Enter')
-        for _ in range(20):
+        for _ in range(60):
             if 'Begin the voyage' in (page.text_content('#live') or ''):
                 break
+            page.wait_for_function(SETTLED)
             page.keyboard.press('Enter')
             page.wait_for_timeout(150)
+        page.wait_for_function(SETTLED)
         page.keyboard.press('3')  # the ship's log
         page.wait_for_timeout(200)
         page.wait_for_function(SETTLED)

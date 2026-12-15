@@ -44,7 +44,7 @@ CHOSEN = {
     '21-investor-pitch-intro-desktop': pitches / 'desktop-investor-1-intro.png',
     '22-investor-pitch-play-desktop': pitches / 'desktop-investor-2-play2.png',
     '23-enterprise-pitch-play-desktop': pitches / 'desktop-enterprise-2-play3.png',
-    '24-offer-desktop': find(full, 'desktop-*-a-well-meaning-old-hand-wants-shares-men*.png'),
+    '24-offer-desktop': find(full, 'desktop-*-a-newspaper-offers-to-sponsor*.png'),
     '25-money-exit-desktop': find(D, 'ipo-*-planting-the-flag-pause.png'),
     '26-score-desktop': find(D, 'ipo-*-your-score-pause.png'),
     '27-everyone-comes-home-desktop': find(D, 'crew-ending-*-everyone-comes-home-pause.png'),

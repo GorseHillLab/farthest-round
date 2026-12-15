@@ -12,9 +12,11 @@ export function bigTitle(g: Gfx, text: string, cx: number, y: number, scale: num
   const x = Math.round(cx - w / 2);
   for (let d = 3; d >= 1; d--) g.text(x + d, y + d, text, d === 3 ? 'black' : 'deepBlue', scale);
   g.text(x, y, text, face, scale);
+  const lit: [number, number][] = [];
   for (let i = 0; i < w; i++) {
-    for (let j = 0; j < 8 * scale; j++) if (g.get(x + i, y + j) === face && g.get(x + i, y + j - 1) !== face) g.px(x + i, y + j, 'white');
+    for (let j = 0; j < 8 * scale; j++) if (g.get(x + i, y + j) === face && g.get(x + i, y + j - 1) !== face) lit.push([x + i, y + j]);
   }
+  for (const [px, py] of lit) g.px(px, py, 'white');
 }
 
 export const titleArt: Scene = (g) => {
