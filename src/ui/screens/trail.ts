@@ -1,4 +1,5 @@
 /** The weekly screen and what hangs off it: stores report, map, pace, rations, rest, pitches, talking and hiring. */
+import { playMusic, playSfx } from '../../audio/manager';
 import {
   BURN_DISPLAY,
   HEALTH_DISPLAY,
@@ -237,6 +238,7 @@ export async function pitchScreen(g: Game): Promise<void> {
     if (!canPitch(g.state, 'investor', round).ok) return;
   }
   await g.ui.pause({ title: TXT.pitch.title, art: PITCH_ART[kind], body: [kind === 'investor' ? TXT.pitch.investorIntro : TXT.pitch.enterpriseIntro, '', TXT.pitch.ready] });
+  playMusic('pitch');
   const s = g.state;
   const skill = kind === 'investor' ? (bestSkill(s, 'financeOps') + bestSkill(s, 'sales')) / 10 : bestSkill(s, 'sales') / 5;
   const result = await g.ui.pitch({
@@ -248,6 +250,7 @@ export async function pitchScreen(g: Game): Promise<void> {
     seconds: 35,
     seed: (s.seed + s.week * 7919) >>> 0,
   });
+  playSfx('pitch-result');
   const r = act(g, { type: 'pitch', kind, performance: result.performance, round });
   const lines: Line[] = [TXT.pitch.summary(result.summary), '', ...(r.ok ? describe(r.log) : [rejectedText(r.log)])];
   await g.ui.pause({ title: TXT.pitch.title, body: lines });

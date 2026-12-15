@@ -1,4 +1,5 @@
 /** The browser implementation of `UI`: canvas, on-screen buttons, text box and a hidden live region for screen readers. */
+import { playSfx } from '../audio/manager';
 import type { Controls, ControlSpec } from './controls';
 import type { Cmd, Input } from './input';
 import { pageCapacity, paginate, plainText, windowRows } from './layout';
@@ -99,6 +100,8 @@ export class CanvasUI implements UI {
       const cmd = await this.wait((c) => c);
       clearTimeout(commit);
       let out: { type: 'none' } | { type: 'choose'; index: number } = { type: 'none' };
+      const before = model.index;
+      let refused = false;
       switch (cmd.type) {
         case 'digit':
           out = model.digit(cmd.n);
@@ -114,20 +117,30 @@ export class CanvasUI implements UI {
         case 'enter':
         case 'space':
           out = model.enter();
+          refused = out.type === 'none';
           break;
         case 'pick':
           out = model.tap(cmd.index);
+          refused = out.type === 'none';
           break;
         case 'back':
           if (opts.cancel !== undefined) out = { type: 'choose', index: opts.cancel };
           break;
         case 'tap': {
           const item = this.renderer.itemAt(cmd.x, cmd.y);
-          if (item !== undefined) out = model.tap(item);
+          if (item !== undefined) {
+            out = model.tap(item);
+            refused = out.type === 'none';
+          }
           break;
         }
       }
-      if (out.type === 'choose') return out.index;
+      if (out.type === 'choose') {
+        playSfx(cmd.type === 'back' ? 'back' : 'menu-choose');
+        return out.index;
+      }
+      if (refused) playSfx('error');
+      else if (model.index !== before) playSfx('menu-move');
       // in a long menu a lone digit may be the start of a two-digit number: commit it after a short pause
       if (model.typed) commit = setTimeout(() => this.input.send({ type: 'enter' }), DIGIT_COMMIT_MS);
       render();

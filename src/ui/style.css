@@ -160,8 +160,15 @@ body {
   border-radius: 8px;
 }
 /* the legend would sit on the bezel: the keys are on the screen itself ("Press ENTER", "What is your choice?") */
-#app[data-place='compact'] #footer {
+#app[data-place='compact'] #scan,
+#app[data-place='compact'] #keys,
+#app[data-place='bottom'] #scan,
+#app[data-place='bottom'] #keys {
   display: none;
+}
+/* only the sound button stays reachable in a corner of the page (the M key does the same) */
+#app[data-place='compact'] #sound {
+  pointer-events: auto;
 }
 
 #controls {
@@ -351,7 +358,7 @@ input:focus-visible {
 }
 
 #app[data-place='bottom'] #footer {
-  display: none;
+  justify-content: flex-end;
 }
 
 #keys {

@@ -1,5 +1,6 @@
 /** Events, departures (and the counter-offer), offers (funding and acquisition). */
 import { check, eventById } from '../../engine';
+import { playSfx } from '../../audio/manager';
 import type { LogEntry } from '../../engine';
 import { DEPARTURE_DISPLAY, DEPARTURE_PARTING, ROUND_DISPLAY } from '../../content';
 import { departureLine } from '../display';
@@ -27,6 +28,7 @@ export async function eventScreen(g: Game): Promise<void> {
     await message(g, undefined, [TXT.logSentences.rejected]);
     return;
   }
+  playSfx('event');
   const entries: MenuItem[] = ev.choices.map((c) => {
     const ok = check(s, c.requires);
     return { label: ok ? c.label : `${c.label} ${TXT.event.notAvailable}`, disabled: !ok };
@@ -49,6 +51,7 @@ export async function reportDeparted(g: Game, entries: LogEntry[]): Promise<void
   for (const e of entries) {
     if (e.type !== 'departed') continue;
     const d = DEPARTURE_DISPLAY[e.reason];
+    playSfx('leave');
     await g.ui.pause({ title: TXT.departure.screenTitle, art: 'quay', body: [{ text: departureLine(e.reason, e.name), color: 'amber' }, { text: d.plain, color: 'ice' }] });
     await g.ui.pause({ title: TXT.departure.epitaphTitle, art: 'log-page', body: [{ text: e.name, color: 'white', center: true }, { text: pick(DEPARTURE_PARTING[e.reason], g.state.seed + g.state.week + e.name.length), color: 'ice' }] });
   }
@@ -98,6 +101,7 @@ export async function offerScreen(g: Game): Promise<void> {
     await message(g, undefined, [rejectedText(r.log)]);
     return;
   }
+  if (i === 0) playSfx('accept');
   const lines: Line[] = [i === 0 ? TXT.offer.accepted : i === 1 ? TXT.offer.declined : TXT.offer.negotiated, ...describe(r.log)];
   if (i !== 2 || r.log.length > 0) await message(g, undefined, lines);
 }

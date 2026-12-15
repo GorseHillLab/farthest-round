@@ -7,7 +7,7 @@
 import type { SkillId } from '../engine/types';
 
 export const TXT = {
-  byline: 'A voyage in startup form. From Gorse Hill Lab.',
+  byline: 'A startup voyage from Gorse Hill Lab.',
 
   title: {
     you: 'You may:',
@@ -18,6 +18,7 @@ export const TXT = {
     quit: 'Quit',
     quitText: 'Fair winds. You can close this tab now. Your saved voyage and the ship\'s log stay in this browser.',
     noSave: 'There is no saved voyage in this browser yet.',
+    soundHint: 'Press M for sound',
   },
   choice: 'What is your choice? ',
   enter: 'Press ENTER to continue',
@@ -385,6 +386,9 @@ clear: 'Burn the log (erase all entries)',
     canvasLabel: 'Farthest Round game screen',
     liveLabel: 'Current screen as text',
     scanlines: 'Scanlines',
+    sound: 'Sound',
+    soundOn: 'Sound on',
+    soundOff: 'Sound off',
     keys: 'Keys',
     enterButton: 'ENTER',
     backButton: 'ESC',

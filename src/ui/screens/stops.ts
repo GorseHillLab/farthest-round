@@ -1,4 +1,5 @@
 /** Landmarks, the three kinds of outpost, ice crossings and forks. */
+import { playSfx } from '../../audio/manager';
 import { ADVICE, FORT_OPTION_DISPLAY, LANDMARK_BY_ID, RIVER_METHOD_DISPLAY, STOP_KIND_DISPLAY } from '../../content';
 import { check, fortOptions, moneyOf, riverOptions } from '../../engine';
 import type { FortOption, Landmark } from '../../engine';
@@ -18,6 +19,7 @@ const S = TXT.stop;
 async function arrival(g: Game, l: Landmark): Promise<void> {
   if (g.arrivedAt === l.id) return;
   g.arrivedAt = l.id;
+  playSfx('arrive');
   await g.ui.pause({ title: nameOf(l), art: artKeyFor(l.picture, l.kind), body: [l.text, ...(l.plain ? ['', { text: l.plain, color: 'ice' as const }] : [])] });
 }
 

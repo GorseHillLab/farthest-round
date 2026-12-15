@@ -1,5 +1,7 @@
 /** The game loop: shows the right screen for the engine's phase until the voyage ends or the player leaves. */
 import type { GameState } from '../../engine';
+import { playMusic, setPaceTempo } from '../../audio/manager';
+import { musicForScene } from '../../audio/scenes';
 import { endScreen } from './end';
 import { departureScreen, eventScreen, flushReports, offerScreen } from './events';
 import { forkScreen, landmarkScreen, riverScreen } from './stops';
@@ -18,6 +20,8 @@ export function newSession(ui: UI, saves: SaveStore, state: GameState, meta: Met
 export async function playGame(g: Game): Promise<'ended' | 'left'> {
   for (;;) {
     await flushReports(g);
+    playMusic(musicForScene({ phase: g.state.phase, exit: g.state.result?.exit }));
+    setPaceTempo(g.state.pace);
     switch (g.state.phase) {
       case 'store':
         await storeScreen(g, true);

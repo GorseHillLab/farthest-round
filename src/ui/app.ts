@@ -1,4 +1,5 @@
 /** Wires the page: canvas, buttons, keyboard, live region, scanlines, scaling, and starts the game. */
+import { audio } from '../audio/manager';
 import { CanvasUI } from './canvas-ui';
 import { Controls, pixelLabel } from './controls';
 import { Input } from './input';
@@ -7,6 +8,7 @@ import { launchPitch } from './pitch';
 import { Renderer } from './renderer';
 import { SaveStore, browserStorage } from './save';
 import { runApp } from './screens/title';
+import { setupSound } from './sound-button';
 import { TXT } from './text';
 
 const SCAN_KEY = 'farthest-round.scanlines';
@@ -88,6 +90,10 @@ export async function start(): Promise<void> {
     storage.setItem(SCAN_KEY, scan ? 'on' : 'off');
     applyScan();
   });
+
+  // sound: off until the player turns it on; the audio context is only made after a first key or tap
+  audio.unlockOnFirstGesture();
+  setupSound(byId<HTMLButtonElement>('sound'), byId('sound-live'), audio, window);
 
   const renderer = new Renderer(canvas, reduced);
   const input = new Input();

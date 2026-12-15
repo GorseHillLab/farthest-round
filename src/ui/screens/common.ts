@@ -1,5 +1,6 @@
 /** What every game screen shares: the session, taking a step with autosave, and little menu helpers. */
 import { moneyOf, step } from '../../engine';
+import { playSfx } from '../../audio/manager';
 import type { Action, GameState, LogEntry } from '../../engine';
 import type { Line, MenuItem } from '../layout';
 import type { Meta, SaveStore } from '../save';
@@ -35,6 +36,8 @@ export interface Acted {
 export function act(g: Game, action: Action): Acted {
   const r = step(g.state, action);
   const rejected = r.log.some((e) => e.type === 'rejected');
+  if (rejected) playSfx('error');
+  else if (action.type === 'buy' || action.type === 'sell') playSfx(action.type);
   if (!rejected) {
     g.state = r.state;
     g.reports.push(...r.log.filter((e) => e.type === 'departed'));
