@@ -68,14 +68,14 @@ export class Controls {
     return Math.floor((w * share - (share < 1 ? 22 : 28)) / (GLYPH_W * px));
   }
 
-  private button(label: string, cmd: Cmd, cls = '', opts: { aria?: string; cols?: number; color?: string } = {}): HTMLButtonElement {
+  private button(label: string, cmd: Cmd, cls = '', opts: { aria?: string; cols?: number; color?: string; drawn?: string } = {}): HTMLButtonElement {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = `btn ${cls}`.trim();
     const words = document.createElement('span');
     words.className = 'sr-only';
     words.textContent = label;
-    b.append(pixelLabel(label, opts.cols ?? this.cols(), opts.color ?? PALETTE.white), words);
+    b.append(pixelLabel(opts.drawn ?? label, opts.cols ?? this.cols(), opts.color ?? PALETTE.white), words);
     if (opts.aria) b.setAttribute('aria-label', opts.aria);
     // pointerdown would fire before focus; a click also works for keyboard activation
     b.addEventListener('click', () => this.input.send(cmd));
@@ -117,7 +117,9 @@ export class Controls {
       const list = document.createElement('div');
       list.className = two ? 'choices two' : 'choices';
       spec.labels.forEach((label, i) => {
+        // half-width buttons drop the number from the drawn label (it stays in the words) so short labels fit one line
         const b = this.button(`${i + 1}. ${label}`, { type: 'pick', index: i }, 'wide' + (i === spec.highlight ? ' on' : ''), {
+          drawn: two ? label : undefined,
           cols: this.cols(two ? 0.5 : 1),
           color: spec.disabled[i] ? PALETTE.violet : PALETTE.white,
         });

@@ -306,6 +306,18 @@ export const dinnerHall: Scene = (g) => {
   // the long table in perspective with diners on both sides
   g.poly([[60, 120], [118, 66], [162, 66], [220, 120]], 'white');
   g.poly([[60, 120], [118, 66], [120, 66], [66, 120]], 'ice');
+  // place settings down both sides and silver in the middle, bigger as they come nearer
+  for (let i = 0; i < 5; i++) {
+    const y = 74 + i * 10;
+    const half = 14 + i * 11;
+    for (const side of [-1, 1]) {
+      g.ellipse(140 + side * half, y, 2 + i * 0.5, 1 + i * 0.25, 'ice');
+      g.px(140 + side * (half - 4 - i), y - 2, 'amber');
+    }
+  }
+  g.rect(137, 70, 7, 3, 'amber');
+  g.rect(139, 64, 3, 6, 'amber');
+  g.rect(134, 62, 13, 1, 'amber');
   for (let i = 0; i < 5; i++) {
     const y = 72 + i * 10;
     const half = 22 + i * 12;

@@ -35,7 +35,7 @@ export const titleArt: Scene = (g) => {
     g.rect(x, H - h, 1, h + 1, 'black');
     if (h > 0 && ridge(x - 1, 11, 22, 0.9) < r) g.px(x, H - h, 'amber');
   }
-  sea(g, H, { base: 'deepBlue', line: 'black', glint: 'violet' });
+  sea(g, H, { base: 'deepBlue', line: 'black', glint: 'violet', calm: true });
   glitter(g, 214, H + 1, 120, 30, 'orange');
   ship(g, 78, 94 + bob(g), { scale: 0.9, sails: 'full', lamps: true, rig: 'black' });
   if (g.t) for (let i = 0; i < 5; i++) g.px(78 + 31 + ((g.t * 9 + i * 3) % 9), 91 - ((i * 5 + Math.floor(g.t * 6)) % 4), 'white');
@@ -267,6 +267,12 @@ export const iceCamp: Scene = (g) => {
   }
   boat(g, 150, 88, 40, { hull: 'black' });
   boat(g, 244, 104, 34, { hull: 'deepBlue' });
+  // sledge tracks across the floe and the blue shadows of the ridges
+  for (let i = 0; i < 20; i++) g.rect(60 + i * 9, 100 + Math.round(Math.sin(i * 0.5) * 2), 5, 1, 'ice');
+  g.poly([[0, 80], [46, 80], [70, 84], [0, 84]], 'ice');
+  g.poly([[226, 82], [280, 82], [280, 86], [210, 86]], 'ice');
+  person(g, 200, 98, { coat: 'deepBlue', pose: 'walk' });
+  person(g, 210, 98, { coat: 'black', pose: 'walk' });
   const fx = 126;
   g.rect(fx - 5, 104, 11, 2, 'black');
   const flick = g.t ? Math.round(Math.sin(g.t * 9) * 1) : 0;

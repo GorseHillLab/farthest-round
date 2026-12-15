@@ -13,7 +13,7 @@ export const TXT = {
     you: 'You may:',
     begin: 'Begin the voyage',
     learn: 'Learn about the voyage',
-    log: "See the ship's log of lost expeditions",
+    log: "Read the ship's log of lost voyages",
     cont: 'Continue a saved voyage',
     quit: 'Quit',
     quitText: 'Fair winds. You can close this tab now. Your saved voyage and the ship\'s log stay in this browser.',
