@@ -38,17 +38,15 @@ export const BOTTOM_MIN = 180;
 
 /**
  * Where the buttons go and how big the screen is. With a mouse the canvas itself is clickable and the keys do
- * everything, so a big window gives the whole space to the screen (`compact`) unless the buttons fit beside it for
- * free. On a touch screen the buttons always get room: beside the screen when the window is wide, under it otherwise.
+ * everything, so the screen gets the whole window and no buttons are shown (`compact`): on a desktop they broke the
+ * spell (playtest 12-15). On a touch screen the buttons always get room: beside the screen when the window is wide,
+ * under it otherwise.
  */
 export function arrange(w: number, h: number, touch: boolean): { scale: number; place: Arrangement } {
   const side = fitScale(w - BEZEL - SIDE_W, h - BEZEL);
   const bottom = fitScale(w - BEZEL, h - BEZEL - Math.max(BOTTOM_MIN, h * 0.3));
   const full = fitScale(w - BEZEL, h - BEZEL);
-  if (!touch) {
-    if (side >= full) return { scale: side, place: 'side' };
-    return { scale: full, place: 'compact' };
-  }
+  if (!touch) return { scale: full, place: 'compact' };
   if (w > h * 1.15 && side >= bottom) return { scale: side, place: 'side' };
   // a portrait phone: the screen takes the full width, the buttons fill the rest
   return { scale: Math.max(bottom, fitScale(w - 12, h * 0.5)), place: 'bottom' };

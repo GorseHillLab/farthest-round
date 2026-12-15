@@ -166,9 +166,9 @@ body {
 #app[data-place='bottom'] #keys {
   display: none;
 }
-/* only the sound button stays reachable in a corner of the page (the M key does the same) */
+/* with a mouse and keys the sound button is hidden too: the M key turns sound on and off (the title screen says so) */
 #app[data-place='compact'] #sound {
-  pointer-events: auto;
+  display: none;
 }
 
 #controls {

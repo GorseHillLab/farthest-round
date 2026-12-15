@@ -102,6 +102,8 @@ describe('the scaler', () => {
 
   it('gives a desktop window the whole height and a phone its buttons', () => {
     expect(arrange(1280, 800, false)).toEqual({ scale: 4, place: 'compact' });
+    // a very wide desktop window, where the buttons would fit beside the screen, still shows no buttons
+    expect(arrange(2560, 900, false).place).toBe('compact');
     const portrait = arrange(360, 740, true);
     expect(portrait.place).toBe('bottom');
     expect(280 * portrait.scale).toBeGreaterThan(330);

@@ -5,7 +5,7 @@
 
 Checks: no AudioContext and no oscillator before a first gesture; the sound is off by default (a key press makes the context but it
 stays suspended and silent); M turns sound on, the context runs, notes are booked and the live region says "Sound on"; the choice
-survives a reload (on stays on, off stays off) and still creates nothing before a gesture; the sound button works from the keyboard;
+survives a reload (on stays on, off stays off) and still creates nothing before a gesture; a desktop shows no buttons and M mutes; on a phone the sound button is shown and a tap turns sound on and off;
 no console errors and no requests outside the page's own files.
 """
 import functools
@@ -101,12 +101,12 @@ with sync_playwright() as p:
     s = state()
     check(s['state'] == 'running' and s['osc'] > 0, 'the first gesture after a reload starts the music')
 
-    # mute from the keyboard-reachable button
-    page.focus('#sound')
-    page.keyboard.press('Enter')
+    # a desktop shows no buttons (they broke the spell): M is the way to mute
+    check(not page.is_visible('#sound') and not page.is_visible('#scan'), 'a desktop shows no sound or scanlines button')
+    page.keyboard.press('m')
     page.wait_for_timeout(800)
     s = state()
-    check(s['live'] == 'Sound off' and s['pressed'] == 'false' and s['store'] == 'off', f'the sound button mutes: {s["live"]!r}')
+    check(s['live'] == 'Sound off' and s['pressed'] == 'false' and s['store'] == 'off', f'M mutes: {s["live"]!r}')
     check(s['state'] == 'suspended', f'and the context is suspended ({s["state"]})')
     page.reload()
     page.wait_for_selector('#controls[data-kind]', state='attached')
@@ -116,6 +116,26 @@ with sync_playwright() as p:
     page.keyboard.press('ArrowDown')
     page.wait_for_timeout(800)
     check(state()['osc'] == 0, 'and the game stays silent after a gesture')
+
+    # a phone: the sound button is shown, and a tap turns sound on and off
+    phone = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+    tp = phone.new_page()
+    tp.on('pageerror', lambda e: errors.append(str(e)))
+    tp.add_init_script(SPY)
+    tp.goto(url)
+    tp.wait_for_selector('#controls[data-kind]', state='attached')
+    tp.wait_for_timeout(800)
+    check(tp.is_visible('#sound'), 'a phone shows the sound button')
+    phone_state = "({state: window.__ctx[0] ? window.__ctx[0].state : null, live: document.getElementById('sound-live').textContent})"
+    tp.tap('#sound')
+    tp.wait_for_timeout(1200)
+    st = tp.evaluate(phone_state)
+    check(st['state'] == 'running' and st['live'] == 'Sound on', f'a tap on it turns sound on ({st})')
+    tp.tap('#sound')
+    tp.wait_for_timeout(800)
+    st = tp.evaluate(phone_state)
+    check(st['state'] == 'suspended' and st['live'] == 'Sound off', f'a second tap turns it off ({st})')
+    phone.close()
 
     browser.close()
 server.shutdown()
