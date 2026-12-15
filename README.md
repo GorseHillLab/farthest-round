@@ -13,7 +13,7 @@ A free, open-source game for your browser: no install, no account, no ads.</p>
 
 <p align="center"><img src="docs/media/watch.png" width="690" alt="Watch the voyage, with shanties"></p>
 
-VIDEO_URL
+https://github.com/user-attachments/assets/9c72c4d9-2216-4339-859f-827d20255de5
 
 <p align="center"><sub>Turn the sound up: the music is chiptune arrangements of public-domain sea shanties, played live by the game.</sub></p>
 
