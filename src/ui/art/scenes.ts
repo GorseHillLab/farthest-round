@@ -450,6 +450,175 @@ function strip(kind: 'open' | 'steady' | 'heavy' | 'winter'): Scene {
   };
 }
 
+/** A ship broken in the ice: the hull heeled over, a snapped mast, ice ridges closing in from both sides. */
+const shipCrushed: Scene = (g) => {
+  sky(g, ['black', 'deepBlue', 'violet', 'ice'], 50);
+  stars(g, 24, 11, 26);
+  g.rect(0, 50, g.w, g.h - 50, 'white');
+  g.dither(0, 50, g.w, 4, 'ice', 'white');
+  g.rect(0, 62, g.w, 26, 'ice');
+  for (let i = 0; i < 14; i++) g.rect(Math.floor(hash(i + 31) * g.w), 66 + Math.floor(hash(i + 32) * 20), 10, 1, 'white');
+  // the hull, heeled over: each row shifts to give the tilt
+  for (let r = 0; r < 9; r++) {
+    const w = 62 - r * 4;
+    g.rect(98 + r * 3, 48 + r * 2, w, 2, 'black');
+  }
+  g.rect(100, 49, 60, 1, 'amber');
+  g.rect(118, 54, 6, 3, 'amber'); // a cabin window, still lit
+  // masts: one leaning, one snapped with the spar fallen across the ice
+  for (let k = 0; k < 30; k++) g.rect(140 - Math.round(k * 0.5), 48 - k, 2, 1, 'black');
+  g.rect(112, 46, 2, 10, 'black');
+  for (let k = 0; k < 24; k++) g.px(112 - k, 52 + Math.round(k * 0.3), 'black');
+  g.rect(126 - 10, 30, 22, 1, 'black');
+  g.rect(124, 14, 5, 3, 'orange');
+  // ice pressing in on either side, ridges higher than the deck
+  g.mound(86, 64, 70, 30, 'white', 'white');
+  g.mound(86, 64, 50, 22, 'ice');
+  g.mound(194, 66, 80, 34, 'white', 'white');
+  g.mound(194, 66, 56, 24, 'ice');
+  g.mound(40, 76, 60, 14, 'white');
+  g.mound(240, 80, 70, 18, 'white');
+  // the crew, safe on the ice, with a lantern
+  for (let i = 0; i < 5; i++) g.sprite(i % 2 ? PERSON : PERSON_DARK, 130 + i * 9, 72);
+  g.rect(176, 74, 3, 5, 'amber');
+};
+
+/** A few tents on a floe, a stove glowing and the whole crew in camp. */
+const iceCamp: Scene = (g) => {
+  g.rect(0, 0, g.w, g.h, 'black');
+  stars(g, 46, 17, 36);
+  aurora(g, 6, 26, 5);
+  sea(g, 66, 'deepBlue', 'violet');
+  // the floe
+  g.rect(14, 56, 252, 8, 'white');
+  g.rect(8, 60, 264, 12, 'ice');
+  g.rect(22, 72, 236, 3, 'white');
+  g.dither(8, 60, 264, 12, 'ice', 'white');
+  // tents: a ridge of canvas, lit from within
+  const tent = (cx: number, w: number, h: number, c: 'orange' | 'amber' | 'white') => {
+    g.mound(cx, 60, w, h, c);
+    g.rect(cx - 2, 60 - Math.floor(h * 0.45), 4, Math.floor(h * 0.45), 'black');
+    g.rect(cx - 1, 60 - Math.floor(h * 0.4), 2, Math.floor(h * 0.4), 'amber');
+  };
+  tent(62, 44, 24, 'orange');
+  tent(110, 36, 20, 'white');
+  tent(214, 46, 26, 'orange');
+  // the stove and its glow
+  g.rect(148, 54, 12, 6, 'black');
+  g.rect(150, 50, 8, 4, 'amber');
+  g.rect(152, 46, 4, 4, 'orange');
+  g.disc(154, 56, 16, 'black');
+  g.rect(148, 54, 12, 6, 'black');
+  g.rect(150, 50, 8, 4, 'amber');
+  g.rect(152, 46, 4, 4, 'orange');
+  // the crew around it, and a flag on a pole
+  const spots = [134, 142, 166, 174, 182, 188, 124];
+  spots.forEach((x, i) => g.sprite(i % 2 ? PERSON : PERSON_DARK, x, 53));
+  g.rect(250, 28, 1, 32, 'white');
+  g.rect(251, 28, 12, 6, 'orange');
+  // the upturned boat at the edge of the camp
+  g.rect(18, 54, 28, 5, 'orange');
+  g.rect(20, 59, 24, 1, 'black');
+  // a timetable on a board: routine
+  g.rect(84, 40, 16, 12, 'white');
+  g.rect(86, 43, 12, 1, 'black');
+  g.rect(86, 46, 12, 1, 'black');
+  g.rect(86, 49, 8, 1, 'black');
+  g.rect(91, 52, 1, 8, 'black');
+};
+
+/** A small boat on a wide grey sea, with big swells. */
+const boatJourney: Scene = (g) => {
+  g.dither(0, 0, g.w, 36, 'white', 'ice');
+  g.dither(0, 30, g.w, 12, 'ice', 'deepBlue', 1);
+  g.dither(0, 42, g.w, 46, 'deepBlue', 'ice');
+  // swells: long rows with white caps, bigger towards us
+  for (let row = 0; row < 7; row++) {
+    const y = 46 + row * 6;
+    const len = 10 + row * 5;
+    for (let x = (row * 23) % 31; x < g.w; x += 34 - row) {
+      g.rect(x, y, len, 1, 'white');
+      g.rect(x + 2, y + 1, len - 4, 1, 'black');
+    }
+  }
+  // the boat, small and tipped up on a swell
+  const bx = 118;
+  const by = 60;
+  g.rect(bx, by, 50, 3, 'orange');
+  g.rect(bx + 4, by + 3, 42, 3, 'orange');
+  g.rect(bx - 4, by - 3, 6, 4, 'orange');
+  g.rect(bx + 48, by - 4, 6, 5, 'orange');
+  g.rect(bx, by, 50, 1, 'amber');
+  g.rect(bx + 5, by + 6, 40, 1, 'black');
+  g.rect(bx + 24, by - 26, 2, 26, 'white');
+  g.rect(bx + 26, by - 24, 14, 16, 'white');
+  g.rect(bx + 26, by - 16, 14, 1, 'ice');
+  g.rect(bx + 40, by - 28, 4, 3, 'orange');
+  for (let i = 0; i < 4; i++) g.sprite(i % 2 ? PERSON : PERSON_DARK, bx + 6 + i * 8, by - 8);
+  // spray and a lone bird
+  for (let i = 0; i < 6; i++) g.px(bx - 8 - i * 2, by + 2 + (i % 2), 'white');
+  gull(g, 222, 18);
+  gull(g, 234, 24);
+};
+
+/** A rescue ship on the horizon, a flag held up on the ice in the foreground. */
+const rescue: Scene = (g) => {
+  sky(g, ['ice', 'white', 'amber', 'orange'], 44);
+  g.disc(212, 42, 9, 'amber');
+  sea(g, 44, 'deepBlue', 'ice');
+  g.rect(186, 46, 52, 1, 'amber');
+  g.rect(194, 50, 36, 1, 'orange');
+  // the rescue ship: a small steamer with a funnel and a thread of smoke
+  g.rect(52, 40, 34, 4, 'black');
+  g.rect(55, 44, 28, 2, 'black');
+  g.rect(58, 36, 14, 4, 'white');
+  g.rect(64, 30, 5, 6, 'orange');
+  g.rect(64, 29, 5, 1, 'black');
+  g.rect(78, 28, 1, 12, 'black');
+  g.rect(79, 28, 6, 3, 'orange');
+  for (let i = 0; i < 7; i++) g.rect(67 + i * 4, 24 - i, 4 - (i % 2), 2, i % 2 ? 'ice' : 'white');
+  // the ice edge and the foreground floe
+  floe(g, 18, 56, 90, 4);
+  g.rect(0, 62, g.w, 26, 'white');
+  g.dither(0, 62, g.w, 6, 'ice', 'white');
+  for (let i = 0; i < 16; i++) g.rect(Math.floor(hash(i + 61) * g.w), 70 + Math.floor(hash(i + 62) * 16), 10, 1, 'ice');
+  // the crew, hands up, and a flag raised
+  g.rect(168, 34, 2, 44, 'black');
+  g.rect(170, 34, 30, 16, 'orange');
+  g.rect(170, 40, 30, 4, 'white');
+  for (let i = 0; i < 6; i++) g.sprite(i % 2 ? PERSON : PERSON_DARK, 112 + i * 9, 68);
+  g.sprite(PERSON, 218, 66);
+};
+
+/** Home again: the ship alongside, the whole crew on the quay at dawn, lanterns and bunting. */
+const homeAgain: Scene = (g) => {
+  sky(g, ['violet', 'orange', 'amber', 'white'], 50);
+  g.disc(52, 50, 14, 'amber');
+  g.disc(52, 50, 9, 'white');
+  sea(g, 50, 'deepBlue', 'amber');
+  g.rect(24, 54, 56, 1, 'amber');
+  for (let i = 0; i < 18; i++) {
+    const x = 6 + i * 15;
+    g.rect(x, 6 + Math.round(Math.sin(i * 0.7) * 2), 6, 1, 'black');
+    g.rect(x + 1, 7 + Math.round(Math.sin(i * 0.7) * 2), 4, 3, (['orange', 'amber', 'green', 'violet'] as const)[i % 4]);
+  }
+  ship(g, 196, 54, { ink: 'black', sails: true, scale: 0.9 });
+  g.rect(0, 54, 150, 34, 'black');
+  g.rect(0, 54, 150, 2, 'amber');
+  g.rect(0, 62, 150, 1, 'orange');
+  // every one of them, arm in arm: two rows
+  for (let r = 0; r < 2; r++) {
+    for (let i = 0; i < 14; i++) g.sprite((i + r) % 3 === 0 ? PERSON_DARK : PERSON, 6 + i * 10 + r * 5, 45 + r * 9);
+  }
+  // lanterns on posts
+  for (const x of [20, 74, 128]) {
+    g.rect(x, 34, 1, 11, 'white');
+    g.rect(x - 2, 31, 5, 4, 'amber');
+    g.px(x, 32, 'white');
+  }
+  g.rect(176, 20, 1, 4, 'black');
+};
+
 export const SCENES: Record<string, Scene> = {
   'home-port': homePort,
   'ship-sail': shipSail,
@@ -470,6 +639,11 @@ export const SCENES: Record<string, Scene> = {
   floes,
   title: titleArt,
   map: mapArt,
+  'ship-crushed': shipCrushed,
+  'ice-camp': iceCamp,
+  'boat-journey': boatJourney,
+  rescue,
+  'home-again': homeAgain,
   'strip-open': strip('open'),
   'strip-steady': strip('steady'),
   'strip-heavy': strip('heavy'),
