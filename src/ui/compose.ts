@@ -69,14 +69,17 @@ export function drawPlate(g: Gfx, box: Box, title: string): void {
   g.text(x + 6, y + 1, title, 'white'); // capitals on the plate's rows 2 to 7, descenders on its last row
 }
 
-function drawRow(g: Gfx, row: Row, y: number, highlight: number | undefined, limit: number): void {
+function drawRow(g: Gfx, row: Row, y: number, highlight: number | undefined, limit: number, lineH = LINE_H): void {
   const len = rowLength(row);
   let col = row.center ? Math.max(0, Math.floor((TEXT_COLS - len) / 2)) : 0;
   const invL = row.item !== undefined && row.item === highlight;
   const invR = row.item2 !== undefined && row.item2 === highlight;
   const split = row.split ?? TEXT_COLS;
-  if (invL) g.rect(TEXT_X - 2, y, row.split ? split * CHAR_W : TEXT_COLS * CHAR_W + 3, LINE_H, 'white');
-  if (invR) g.rect(TEXT_X + split * CHAR_W - 4, y, (TEXT_COLS - split) * CHAR_W + 5, LINE_H, 'white');
+  // The bar spans the whole line pitch, ending on the cell's last row (row 7, where descenders reach), so the bars of a wrapped
+  // choice join up on roomy pages; row 0 of the cell is empty ink, so nothing of this line's text is cut off by the bar.
+  const barY = y + LINE_H - lineH;
+  if (invL) g.rect(TEXT_X - 2, barY, row.split ? split * CHAR_W : TEXT_COLS * CHAR_W + 3, lineH, 'white');
+  if (invR) g.rect(TEXT_X + split * CHAR_W - 4, barY, (TEXT_COLS - split) * CHAR_W + 5, lineH, 'white');
   let shown = 0;
   for (const seg of row.segs) {
     for (const ch of seg.t) {
@@ -129,7 +132,7 @@ export function compose(px: Pixels, f: Frame, look: Look = STILL): Geometry {
   let left = look.reveal;
   f.rows.forEach((row, i) => {
     if (i >= geo.rows - 1) return;
-    drawRow(g, row, geo.textY + i * geo.lineH, f.highlight, left);
+    drawRow(g, row, geo.textY + i * geo.lineH, f.highlight, left, geo.lineH);
     left -= rowLength(row);
   });
   const done = left >= 0;
