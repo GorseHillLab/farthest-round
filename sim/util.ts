@@ -9,3 +9,14 @@ export function mulberry32(seed: number): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+/** Try tuning numbers without editing the file: `TUNE=baseTraction=12,tractionDragScale=2000 npm run sim` (dotted names reach into tables: `roundHardness.preseed=-0.2`). */
+export function applyTuning(T: object): void {
+  for (const part of (process.env.TUNE ?? '').split(',').filter(Boolean)) {
+    const [key, value] = part.split('=');
+    const path = key.split('.');
+    let obj = T as Record<string, unknown>;
+    for (const p of path.slice(0, -1)) obj = obj[p] as Record<string, unknown>;
+    obj[path[path.length - 1]] = Number(value);
+  }
+}

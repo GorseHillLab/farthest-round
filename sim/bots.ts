@@ -20,7 +20,7 @@ import { mulberry32 } from './util';
 
 export interface Strategy {
   name: string;
-  /** Counts toward the exit-rate check. */
+  /** Counts toward the balance check (the probes do not). */
   sensible: boolean;
   pace: (s: GameState) => Pace;
   burn: (s: GameState) => BurnRate;
@@ -94,15 +94,15 @@ export const STRATEGIES: Strategy[] = [
     takeAcquisition: false,
     skill: 0.3,
   },
-  { ...base, name: 'perk-heavy', sensible: false, perks: ['health', 'flexible', 'lunch', 'learning', 'retirement', 'offsites', 'office', 'refreshers'] },
+  { ...base, name: 'perk-heavy', sensible: true, perks: ['health', 'flexible', 'lunch', 'learning', 'retirement', 'offsites', 'office', 'refreshers'] },
   { ...base, name: 'perk-free', sensible: false, perks: [] },
-  { ...base, name: 'hires-early', sensible: false, hireRunway: 20, hireMax: 10 },
-  { ...base, name: 'always-pitches', sensible: false, investors: 'always' },
+  { ...base, name: 'hires-early', sensible: true, hireRunway: 20, hireMax: 10 },
+  { ...base, name: 'always-pitches', sensible: true, investors: 'always' },
   { ...base, name: 'bootstrapper', sensible: false, investors: 'never', takeAcquisition: false, hireMax: 2, hireRunway: 80 },
   {
     ...base,
     name: 'crew-first',
-    sensible: false,
+    sensible: true,
     perks: ['health', 'flexible', 'lunch', 'learning', 'offsites'],
     // Push hard only while spirits are high; ease off the moment they dip.
     pace: (s) => (avgMorale(s) > 82 ? 'crunch' : 'sustainable'),
@@ -157,6 +157,12 @@ export interface RunOutcome {
   score: number;
   departures: string[];
   steps: number;
+  /** Traction points reached when the run ended (0..2000). */
+  furthest: number;
+  /** Week the first stop (Signing the Articles) was reached; 0 if never. */
+  firstStopWeek: number;
+  /** Every pitch the bot made: round (or 'enterprise'), outcome, quality, week. */
+  pitches: { round: string; outcome: string; q: number; week: number; cash: number }[];
 }
 
 /** Play one full run with a strategy. */
@@ -169,10 +175,14 @@ export function playRun(founder: BackgroundId, teamSize: number, seed: number, s
   let hires = 0;
   let configuredWeek = -1;
   let steps = 0;
+  let firstStopWeek = 0;
+  const pitches: RunOutcome['pitches'] = [];
   const apply = (a: Action): void => {
     const r = step(s, a);
+    for (const l of r.log) if (l.type === 'pitch') pitches.push({ round: a.type === 'pitch' ? (a.round ?? 'enterprise') : '?', outcome: l.outcome, q: l.quality, week: r.state.week, cash: Math.round(r.state.cash) });
     s = r.state;
     if (s.phase === 'trail' && r.log.some((l) => l.type === 'rejected')) queue.push({ type: 'travel' });
+    if (firstStopWeek === 0 && s.visited.includes('incorporation')) firstStopWeek = s.week;
     trace?.(s);
     steps++;
   };
@@ -270,6 +280,9 @@ export function playRun(founder: BackgroundId, teamSize: number, seed: number, s
     score: r ? r.score.total : 0,
     departures: s.departures.map((d) => d.reason),
     steps,
+    furthest: s.traction,
+    firstStopWeek,
+    pitches,
   };
 }
 
