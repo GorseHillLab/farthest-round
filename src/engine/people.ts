@@ -106,8 +106,9 @@ export function rollDepartures(s: GameState, log: Log): void {
     if (r >= total) continue;
     const idx = weightedIndex(s, entries.map(([, v]) => v));
     const reason = entries[idx][0];
-    if (p.settledUntil !== undefined && p.settledUntil > s.week && (reason === 'big-company' || reason === 'poached')) continue;
-    if (reason === 'big-company' || reason === 'poached') {
+    const lured = reason === 'big-company' || reason === 'poached';
+    if (lured && (s.week < T.departureGraceWeeks || (p.settledUntil !== undefined && p.settledUntil > s.week))) continue;
+    if (lured) {
       const d: PendingDeparture = { personId: p.id, reason, ...counterPrices(p) };
       s.queue.push({ type: 'departure', departure: d });
       log.push({ type: 'departure-warning', personId: p.id, reason });

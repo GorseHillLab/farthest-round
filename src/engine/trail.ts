@@ -48,8 +48,11 @@ export function tractionGain(s: GameState, mode: TickMode): number {
   const moraleF = T.moraleFloor + ((1 - T.moraleFloor) * avgMorale(s)) / 100;
   const equipF = s.supplies.equipment < T.brokenEquipment ? T.brokenEquipmentMult : 1;
   const techF = bestSkill(s, 'engineering') < T.needsTechBelow ? mods.needsTech : 1;
+  const dragF = 1 / (1 + s.traction / T.tractionDragScale);
+  const soloF = headcount(s) <= 1 ? T.soloTractionMult : 1;
+  const wordF = 1 + Math.min(s.customers, T.wordOfMouthCap) / T.wordOfMouthScale;
   let g =
-    T.baseTraction * T.pace[s.pace] * skillF * headF * prodF * debtF * moraleF * equipF * T.weatherTraction[s.weather] * techF * modifier(s, 'traction');
+    T.baseTraction * T.pace[s.pace] * skillF * headF * prodF * debtF * moraleF * equipF * T.weatherTraction[s.weather] * techF * dragF * soloF * wordF * modifier(s, 'traction');
   if (mode === 'activity') g *= T.activityTractionMult;
   return g;
 }

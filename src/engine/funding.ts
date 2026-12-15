@@ -29,8 +29,8 @@ export function investorQuality(s: GameState, round: RoundKind, performance: num
   const skill = (bestSkill(s, 'sales') + bestSkill(s, 'financeOps')) / 10;
   const tr = Math.min(1, s.traction / Math.max(600, T.roundMinTraction[round] * 1.5));
   const q =
-    0.4 * performance +
-    0.16 * skill +
+    T.pitchPerformanceWeight * performance +
+    T.pitchSkillWeight * skill +
     0.1 * (s.product / 100) +
     0.14 * tr +
     0.1 * (network(s) / 5) +

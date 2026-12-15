@@ -27,16 +27,25 @@ describe('departures: each reason can occur', () => {
   });
 
   it('left for a big company (engineers, funding winters)', () => {
-    const s = withState(base, { weather: 'funding-winter', perkEffect: 0 });
+    const s = withState(base, { week: 30, weather: 'funding-winter', perkEffect: 0 });
     expect(seen(s, departure('big-company'))).toBe(true);
   });
 
   it('poached by another startup (weak equity and perks)', () => {
     const s = withState(base, {
+      week: 30,
       perkEffect: 0,
       team: base.team.map((p) => (p.role === 'cofounder' ? { ...p, equity: 1, traits: ['star' as const] } : p)),
     });
     expect(seen(s, departure('poached'))).toBe(true);
+  });
+
+  it('nobody is lured away by a big company or a rival in the first weeks (the grace period)', () => {
+    const early = withState(base, { week: 5, weather: 'funding-winter', perkEffect: 0 });
+    expect(seen(early, departure('big-company'), 1500)).toBe(false);
+    expect(seen(early, departure('poached'), 1500)).toBe(false);
+    const later = withState(early, { week: T.departureGraceWeeks });
+    expect(seen(later, departure('big-company'))).toBe(true);
   });
 
   it('founder breakup when friction is too high', () => {
@@ -57,7 +66,7 @@ describe('departures: each reason can occur', () => {
   });
 
   it('offers a counter-offer when someone is thinking of leaving, and it can work or fail', () => {
-    const s0 = withState(base, { weather: 'funding-winter', perkEffect: 0 });
+    const s0 = withState(base, { week: 30, weather: 'funding-winter', perkEffect: 0 });
     let warned: GameState | undefined;
     for (let seed = 1; seed < 5000 && !warned; seed++) {
       const r = weeklyTick(withState(s0, { rng: seed * 104729 }), 'rest');

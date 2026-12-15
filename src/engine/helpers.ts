@@ -152,7 +152,8 @@ export function weeklyCosts(s: GameState): Costs {
   for (const p of s.team) if (p.active) salaries += p.salary;
   for (const k of Object.keys(s.staff) as HireKind[]) salaries += s.staff[k] * salaryOfStaff(k);
   const fixed = Math.max(0, T.fixedWeekly - (s.coworkDesk ? T.coworkRentSaving : 0));
-  const scale = T.burnMult[s.burn] * founderMods(s).burn * modifier(s, 'burn') * (s.rounds.length === 0 ? T.bootstrapMult : 1);
+  const growth = T.costGrowthScale > 0 ? 1 + s.traction / T.costGrowthScale : 1;
+  const scale = T.burnMult[s.burn] * founderMods(s).burn * modifier(s, 'burn') * (s.rounds.length === 0 ? T.bootstrapMult : 1) * growth;
   const people = headcount(s);
   const perks = (perkMonthlyCost(s.perks) * people) / T.weeksPerMonth;
   const servers = T.serverBase + T.serverPerCustomer * s.customers;

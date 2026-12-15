@@ -198,7 +198,7 @@ describe('funding and pitches', () => {
       const e = r.log.find((l) => l.type === 'pitch');
       if (e && e.type === 'pitch' && e.capped) {
         capped++;
-        expect(r.state.offer!.amount).toBeLessThanOrEqual(Math.max(T.minCheck.seed, T.weeksOfBurnCap * moneyOf(ready()).burnPerWeek) + 1000);
+        expect(r.state.offer!.amount).toBeLessThanOrEqual(Math.max(T.minCheck.seed, T.weeksOfBurnCap * moneyOf(r.state).burnPerWeek) + 1000);
       }
     }
     expect(capped).toBeGreaterThan(0);

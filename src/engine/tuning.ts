@@ -6,19 +6,23 @@ import type { BurnRate, Pace, RoundKind, Weather } from './types';
 
 export const T = {
   // ---- the trail
-  maxWeeks: 160, // past this the company is a zombie
+  maxWeeks: 130, // past this the company is a zombie
   trailLength: 2000,
   weeksPerQuarter: 13,
   weatherEvery: 6, // weeks between weather re-rolls
 
   // ---- traction per week
-  baseTraction: 5,
+  baseTraction: 14,
   pace: { sustainable: 1, crunch: 1.3, 'death-march': 1.6 } as Record<Pace, number>,
   activityTractionMult: 0.4, // a pitch or fort week
   coverageWeight: 0.55, // how much skill coverage matters (0..1)
-  headcountExponent: 0.45,
-  productFloor: 0.55,
-  productSpan: 0.75,
+  headcountExponent: 0.05,
+  soloTractionMult: 1.3, // a lone founder has no meetings to hold: a bonus that ends with the first hire
+  wordOfMouthScale: 500, // traction grows with customers: x (1 + customers / this), so a company that has found its market speeds up
+  wordOfMouthCap: 400, // customers beyond this add nothing more
+  tractionDragScale: 9000, // the farther south, the slower each point comes: traction is divided by 1 + traction / this
+  productFloor: 0.3,
+  productSpan: 1,
   debtDrag: 0.004, // traction lost per point of tech debt
   moraleFloor: 0.7,
   brokenEquipment: 30,
@@ -43,7 +47,8 @@ export const T = {
   // ---- money
   founderSalary: 1500,
   fixedWeekly: 1600,
-  overheadPerPerson: 250, // laptop, software and admin per head per week
+  overheadPerPerson: 500, // laptop, software and admin per head per week
+  costGrowthScale: 500, // the supply line lengthens: salaries, rent and overhead grow by 1 + traction / this (0 = off)
   bootstrapMult: 0.55, // founders live frugally and work from the kitchen until the first round closes
   coworkRentSaving: 350,
   serverBase: 150,
@@ -89,6 +94,7 @@ export const T = {
   poachCompetitorRaised: 1.6,
   breakupFrom: 62, // friction at which breakup risk starts
   breakupPerPoint: 0.004,
+  departureGraceWeeks: 20, // the crew has just signed the articles: nobody is lured away by a big company or a rival before this week
   visaBase: 0.0004,
   visaTrait: 10,
   contentMorale: 60, // morale at which a person who has enough perks feels settled
@@ -120,7 +126,7 @@ export const T = {
   baseDeliveryCapacity: 1,
 
   // ---- funding
-  roundMinTraction: { preseed: 80, seed: 450, 'series-a': 880, bridge: 0, 'down-round': 0 } as Record<RoundKind, number>,
+  roundMinTraction: { preseed: 60, seed: 450, 'series-a': 880, bridge: 0, 'down-round': 0 } as Record<RoundKind, number>,
   roundBasePre: { preseed: 1_800_000, seed: 6_000_000, 'series-a': 26_000_000, bridge: 0, 'down-round': 0 } as Record<RoundKind, number>,
   roundMaxDilution: { preseed: 12, seed: 20, 'series-a': 22, bridge: 14, 'down-round': 30 } as Record<RoundKind, number>,
   roundMinDilution: { preseed: 5, seed: 10, 'series-a': 12, bridge: 6, 'down-round': 18 } as Record<RoundKind, number>,
@@ -138,8 +144,10 @@ export const T = {
   pitchFatigueWeeks: 12,
   pitchFailMorale: -3,
   pitchFailReputation: -2,
+  pitchPerformanceWeight: 0.4, // investor pitch quality: the mini-game performance...
+  pitchSkillWeight: 0.16, // ...and the best sales and finance skills in the team
   investorPass: 0.66, // quality needed for a term sheet (plus round hardness)
-  roundHardness: { preseed: -0.12, seed: 0.04, 'series-a': 0.18, bridge: -0.1, 'down-round': -0.2 } as Record<RoundKind, number>,
+  roundHardness: { preseed: -0.3, seed: 0.04, 'series-a': 0.1, bridge: -0.1, 'down-round': -0.2 } as Record<RoundKind, number>,
   weatherFundraise: { 'bull-run': 1.3, steady: 1, rough: 0.75, 'funding-winter': 0.5 } as Record<Weather, number>,
   weatherFundraisePass: { 'bull-run': -0.05, steady: 0, rough: 0.05, 'funding-winter': 0.1 } as Record<Weather, number>,
   weeksOfBurnCap: 78, // investors cap checks at this many weeks of gross burn per round
@@ -206,7 +214,7 @@ export const T = {
   // ---- score and exits
   ipoMinProduct: 45,
   ipoMinRevenueWeekly: 32_000,
-  ipoRevenueMultiple: 9, // x annual revenue
+  ipoRevenueMultiple: 14, // x annual revenue
   ipoValuationFloor: 1.6, // x last valuation
   acquisitionRevenueMultiple: 5,
   acquisitionValuationShare: 0.7,
