@@ -21,7 +21,7 @@ Open `#gallery` (for example `http://localhost:5173/#gallery`) to see every pict
 | `layout.ts`, `format.ts`, `menu.ts` | Pure: wrap text to 40 columns, paginate, a numbered-menu model, money and date words. Unit-tested. |
 | `text.ts` | Menu chrome and the sentences the screens say. Game words (pace, rations, sea conditions, health, departures, outposts, crossings, pitches, rounds, roles, exits) come from `src/content/display.ts`. |
 | `display.ts` | Helpers over the content's display text: `withPlain` ("Name (what it means in startup terms)"), `exitName`, `departureLine`, `epitaphFor`. |
-| `font.ts` | Our own 7 x 8 bitmap font as glyph tables (ASCII 32 to 126 plus arrows, bullet, block). Also used for the button labels and the mini-games. VT323 is kept only for the hidden screen-reader text. |
+| `font.ts` | Our own 7 x 8 bitmap font as glyph tables (ASCII 32 to 126 plus arrows, bullet, block). Row 0 of every glyph is empty; capitals, digits and ascenders use rows 1 to 6, lowercase has its x-height on rows 3 to 6 and descenders (g j p q y) reach row 7, so on stacked lines (8-pixel pitch) a descender never touches the next line. Selection bars span the whole line pitch. Also used for the button labels and the mini-games. VT323 is kept only for the hidden screen-reader text. |
 | `compose.ts` | Pure: draws a whole screen (picture, box, name plate, rows, prompt, cursor, status panel) into the framebuffer, plus the wipe. Tested without a browser. |
 | `renderer.ts` | Blits the framebuffer to the canvas at a whole-number backing scale without smoothing, and runs the clock (typewriter, cursor, wipe, picture loops). |
 | `input.ts` | Keyboard, canvas taps and button presses become commands; the same stream is the `InputSource` the mini-games read. |

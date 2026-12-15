@@ -132,6 +132,18 @@ def main() -> int:
                         page.keyboard.press('Enter')
                         page.wait_for_timeout(200)
                 text = page.text_content('#live') or ''
+                for _ in range(3):
+                    # a good pitch ends in a term sheet: take it, then click through the screens that follow
+                    if 'Sail on' in text or not re.search(r'^\d+\. Accept', text, re.M):
+                        break
+                    choose(page, r'^Accept')
+                    page.wait_for_timeout(300)
+                    for _ in range(8):
+                        if kind(page) == 'pause':
+                            settle(page)
+                            page.keyboard.press('Enter')
+                            page.wait_for_timeout(200)
+                    text = page.text_content('#live') or ''
                 ok = 'Sail on' in text
                 print(f'{vp} {which}: back at the weekly menu = {ok}')
                 bad += 0 if ok else 1

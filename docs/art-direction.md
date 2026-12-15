@@ -28,7 +28,7 @@ So the overhaul copies the *composition principles*: bands, bordered dialog box,
 
 ## 2. The font
 - Draw our own **7 x 8 bitmap font** from glyph tables in code (ASCII 32 to 126, plus a few symbols: arrows, bullets, a full block, the box-drawing set we use), designed
-  original, in an Apple II spirit: square, slightly condensed, clear at 1x. Forty columns x 7 pixels = 280 pixels exactly. No TTF, no web font: text is drawn pixel by pixel on the grid so it is crisp
+  original, in an Apple II spirit: square, slightly condensed, clear at 1x. Row 0 of every glyph stays empty (capitals and digits rows 1 to 6, lowercase x-height rows 3 to 6, descenders to row 7), so stacked lines at the 8-pixel pitch never touch. Forty columns x 7 pixels = 280 pixels exactly. No TTF, no web font: text is drawn pixel by pixel on the grid so it is crisp
   at every integer scale and identical everywhere. (The VT323 font can remain only as the fallback for the hidden screen-reader text, which is not drawn.)
 - Colours for text: white by default; amber for headings and cash; ice-blue for informational numbers; green for good news; orange for warnings; violet for names. Only the 8 palette colours.
 - Large title lettering for the title screen: a 2x or 3x scaled custom display face with a stepped drop shadow.
