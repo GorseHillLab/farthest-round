@@ -16,7 +16,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Gate: a leak or a failing check stops the deploy. The deploy job needs build, and build needs check.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      # The runner image ships Python 3.12; the scanner needs 3.10+.
+      - name: Leak scan of the whole tree
+        run: python3 tools/leakscan.py --tree HEAD
+      - name: Leak scan of the pushed commits
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: python3 tools/leakscan.py --range "${BEFORE:-0000000000000000000000000000000000000000}..${GITHUB_SHA}"
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+
   build:
+    needs: check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
