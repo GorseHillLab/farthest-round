@@ -98,7 +98,7 @@ export async function start(): Promise<void> {
   input.attachKeyboard(window);
   input.attachCanvas(canvas);
   const controls = new Controls(controlsRoot, input);
-  const ui = new CanvasUI(renderer, controls, input, live, launchPitch, reduced);
+  const ui = new CanvasUI(renderer, controls, input, live, byId('choice-live'), launchPitch, reduced);
 
   const fit = () => {
     const touch = window.matchMedia('(pointer: coarse)').matches;

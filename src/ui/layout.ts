@@ -392,3 +392,10 @@ export function plainText(view: View, items: MenuItem[] = []): string {
   items.forEach((it, i) => lines.push(`${i + 1}. ${it.label}`));
   return lines.join('\n');
 }
+
+/** What a screen reader hears when the selected choice changes: "2 of 5: Buy supplies" (a disabled one says so). */
+export function choiceAnnouncement(items: MenuItem[], index: number): string {
+  const it = items[index];
+  if (!it) return '';
+  return `${index + 1} of ${items.length}: ${it.label}${it.disabled ? ' (not available)' : ''}`;
+}

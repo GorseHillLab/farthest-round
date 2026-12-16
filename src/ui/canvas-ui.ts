@@ -2,7 +2,7 @@
 import { playSfx } from '../audio/manager';
 import type { Controls, ControlSpec } from './controls';
 import type { Cmd, Input } from './input';
-import { pageCapacity, paginate, plainText, windowRows } from './layout';
+import { choiceAnnouncement, pageCapacity, paginate, plainText, windowRows } from './layout';
 import type { MenuItem, Page, Seg, View } from './layout';
 import { MenuModel } from './menu';
 import type { AskOptions, MenuOptions, UI } from './ui';
@@ -23,6 +23,7 @@ export class CanvasUI implements UI {
     private readonly controls: Controls,
     private readonly input: Input,
     private readonly live: HTMLElement,
+    private readonly choiceLive: HTMLElement | null,
     private readonly launch: LaunchPitch,
     reducedMotion: boolean,
   ) {
@@ -31,6 +32,7 @@ export class CanvasUI implements UI {
 
   private announce(view: View, items: MenuItem[] = []): void {
     this.live.textContent = plainText(view, items);
+    if (this.choiceLive) this.choiceLive.textContent = '';
   }
 
   private lastPage: Page | null = null;
@@ -89,7 +91,13 @@ export class CanvasUI implements UI {
       canCancel: opts.cancel !== undefined,
       columns: view.columns,
     });
+    let announced = model.index;
     const render = () => {
+      // the screen text was read when the menu opened; later only the selected choice is spoken
+      if (model.index !== announced && this.choiceLive) {
+        announced = model.index;
+        this.choiceLive.textContent = choiceAnnouncement(items, model.index);
+      }
       this.draw(view, page, [{ t: TXT.choice + model.typed, c: 'white' }], model.index, true);
       this.controls.set(spec());
     };

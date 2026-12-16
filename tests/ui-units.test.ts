@@ -9,7 +9,7 @@ import { artKeyFor, SCENES } from '../src/ui/art';
 import { exitName } from '../src/ui/display';
 import { dateWords, fill, kv, money, moneyShort, num, weeks } from '../src/ui/format';
 import { cmdToEvent, keyToCmd, tapToLogical } from '../src/ui/input';
-import { COLS, TEXT_COLS, paginate, plainText, rowLength, textRows, windowRows, wrap } from '../src/ui/layout';
+import { COLS, TEXT_COLS, choiceAnnouncement, paginate, plainText, rowLength, textRows, windowRows, wrap } from '../src/ui/layout';
 import type { MenuItem } from '../src/ui/layout';
 import { MenuModel } from '../src/ui/menu';
 import { LOG_KEY, MemoryStorage, SAVE_KEY, SaveStore } from '../src/ui/save';
@@ -19,6 +19,15 @@ import { trailGame } from './util';
 import { chartAt, mapView, storesView, trailView } from '../src/ui/screens/trail';
 import { stopMenu } from '../src/ui/screens/stops';
 import { FakeUI, checkScreen } from './fake-ui';
+
+describe('choice announcement for screen readers', () => {
+  it('says the place in the list and flags choices that are not available', () => {
+    const items: MenuItem[] = [{ label: 'Buy supplies' }, { label: 'Pitch', disabled: true }];
+    expect(choiceAnnouncement(items, 0)).toBe('1 of 2: Buy supplies');
+    expect(choiceAnnouncement(items, 1)).toBe('2 of 2: Pitch (not available)');
+    expect(choiceAnnouncement(items, 5)).toBe('');
+  });
+});
 
 describe('layout', () => {
   it('wraps to 40 columns with a hanging indent and breaks very long words', () => {
