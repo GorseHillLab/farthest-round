@@ -89,25 +89,41 @@ export class Controls {
 
   set(spec: ControlSpec): void {
     this.spec = spec;
+    const keep = this.focusedButton();
     this.root.replaceChildren();
     this.entry = null;
     this.root.dataset.kind = spec.kind;
     switch (spec.kind) {
       case 'none':
-        return;
+        break;
       case 'pause':
         this.root.append(this.button(TXT.chrome.enterButton + ': ' + TXT.enter.replace('Press ENTER to ', ''), { type: 'enter' }, 'wide primary'));
-        return;
+        break;
       case 'menu':
         this.menu(spec);
-        return;
+        break;
       case 'ask':
         this.ask(spec);
-        return;
+        break;
       case 'pad':
         this.pad();
-        return;
+        break;
     }
+    if (keep !== null && spec.kind !== 'ask') this.restoreFocus(keep);
+  }
+
+  /** Where keyboard focus sits among the buttons now (its place in the list), or null if it is not on one of them. */
+  private focusedButton(): number | null {
+    const at = document.activeElement;
+    if (!(at instanceof HTMLButtonElement) || !this.root.contains(at)) return null;
+    return Array.from(this.root.querySelectorAll('button')).indexOf(at);
+  }
+
+  /** The buttons were rebuilt: put focus back on the same place (or the first usable button if that one is gone), so it is never lost. */
+  private restoreFocus(index: number): void {
+    const all = Array.from(this.root.querySelectorAll('button'));
+    const target = all[index]?.disabled === false ? all[index] : all.find((b) => !b.disabled);
+    target?.focus();
   }
 
   private menu(spec: Extract<ControlSpec, { kind: 'menu' }>): void {
@@ -125,6 +141,7 @@ export class Controls {
         });
         b.disabled = spec.disabled[i];
         b.dataset.choice = String(i + 1);
+        if (i === spec.highlight) b.setAttribute('aria-current', 'true');
         list.append(b);
       });
       this.root.append(list);
@@ -135,6 +152,7 @@ export class Controls {
         const b = this.button(String(i + 1), { type: 'pick', index: i }, 'num' + (i === spec.highlight ? ' on' : ''), { aria: `Choice ${i + 1}: ${spec.labels[i]}` });
         b.disabled = spec.disabled[i];
         b.dataset.choice = String(i + 1);
+        if (i === spec.highlight) b.setAttribute('aria-current', 'true');
         grid.append(b);
       }
       this.root.append(grid);
