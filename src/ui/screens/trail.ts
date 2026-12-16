@@ -1,5 +1,5 @@
 /** The weekly screen and what hangs off it: stores report, map, pace, rations, rest, pitches, talking and hiring. */
-import { playMusic, playSfx } from '../../audio/manager';
+import { playMusic, playSfx, setPaceTempo } from '../../audio/manager';
 import {
   BURN_DISPLAY,
   HEALTH_DISPLAY,
@@ -284,6 +284,8 @@ export async function trailScreen(g: Game): Promise<'leave' | 'continue'> {
   switch (ids[i]) {
     case 'travel':
     case 'rest': {
+      // the music slows while a rest week is resolved; the game loop sets the pace tempo again afterwards
+      if (ids[i] === 'rest') setPaceTempo('rest');
       const r = act(g, { type: ids[i] === 'travel' ? 'travel' : 'rest' });
       if (r.ok) g.news = weekNews(r.log);
       else await message(g, undefined, [rejectedText(r.log)]);
