@@ -166,9 +166,22 @@ body {
 #app[data-place='bottom'] #keys {
   display: none;
 }
-/* with a mouse and keys the sound button is hidden too: the M key turns sound on and off (the title screen says so) */
-#app[data-place='compact'] #sound {
-  display: none;
+/* with a mouse and keys the sound button is hidden from sight but stays a tab stop (it shows when focused): the M key does the same */
+#app[data-place='compact'] #sound:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  border: 0;
+}
+#app[data-place='compact'] #side {
+  pointer-events: none;
+}
+#app[data-place='compact'] #sound:focus-visible {
+  pointer-events: auto;
 }
 
 #controls {
@@ -282,6 +295,14 @@ body {
   min-height: 30px;
   padding: 4px 8px;
   border-width: 2px;
+}
+
+/* on a touch screen every button is at least 44 CSS pixels tall */
+@media (pointer: coarse) {
+  .btn.small {
+    min-height: 44px;
+    padding: 8px 10px;
+  }
 }
 
 .btn:disabled {
