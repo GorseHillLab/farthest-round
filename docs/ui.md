@@ -41,6 +41,8 @@ Landmark, event, background, perk, store, advice, epitaph, lesson and history te
 ## Input
 Number keys choose (menus of ten or more items wait 0.7 s for a second digit, or ENTER), arrows move, ENTER and space continue, ESC goes back. Every choice has an on-screen button (labels in the pixel font, two columns for short labels); the canvas is also tappable and clickable, row by row. Reduced motion (`prefers-reduced-motion`) stops the typewriter, the wipe and every picture loop, turns the scanlines off by default and tells the mini-games to calm down. Sound is off by default; `M` or the Sound button (a drawn speaker in the corner, `sound-button.ts`) turns it on and announces "Sound on" or "Sound off" in a second hidden live region (`#sound-live`). See `docs/audio.md`.
 
+Screen readers: `#live` mirrors each screen when it opens, `#choice-live` says "2 of 5: label" when the selection moves, `#sound-live` announces sound changes. The audit and its follow-ups are in `docs/accessibility.md`.
+
 ## Checking it in a real browser
 ```
 npm run build
