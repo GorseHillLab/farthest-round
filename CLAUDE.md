@@ -19,6 +19,12 @@ This file is public. It holds no personal details.
 - Fonts: VT323 (OFL) only, bundled; no other web fonts, no CDN, no remote scripts. The font's licence file (`src/ui/fonts/VT323-OFL.txt`) keeps the font author's published copyright line verbatim, because the licence requires it; it is the one allowed exception to the no-email rule.
 - Keyboard first (numbers, ENTER, arrows, space) with on-screen buttons for phones; respect reduced motion; sound off by default.
 
+## Leak scan
+- Every push to `main` deploys the live site, so `tools/leakscan.py` guards it: home-directory paths, emails (except noreply), secret shapes, committed `.pyc`/`__pycache__`, session links in commit messages, and any term from an optional names file (path in the `LEAKSCAN_NAMES_FILE` environment variable, never in the repo, never printed). It prints rule, file and line only.
+- Turn on the pre-push hook once per clone: `git config core.hooksPath .githooks`. Never push with `--no-verify`.
+- CI runs the same scan, `npm test` and `npm run typecheck` in the `check` job of `pages.yml`; build and deploy need it, so a hit blocks the deploy.
+- Exceptions go in `.leakscan-allow` (`path-glob rule  # reason`). Today it holds only the font licence.
+
 ## Commits
 - Use the repo's local git identity as set; never change it, and never use another email.
 - End each commit message with a `Co-Authored-By:` line. Never add a `Claude-Session:` line or any session link to commits, code or docs.

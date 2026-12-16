@@ -101,7 +101,8 @@ class Scanner:
             rules.append("home-path")
         for m in EMAIL_RE.finditer(text):
             addr = m.group(0).lower()
-            if not addr.split("@")[0].endswith("noreply"):
+            local, _, domain = addr.partition("@")
+            if not (local.endswith("noreply") or domain == "users.noreply.github.com"):
                 rules.append("email")
                 break
         if any(r.search(text) for r in SECRET_RES):
