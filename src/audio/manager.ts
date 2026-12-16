@@ -33,6 +33,8 @@ export class AudioManager {
   private sfxBus: GainNode | null = null;
   private wanted: MusicId | null = null;
   private current: Playing | null = null;
+  /** A one-shot sting while it sounds; the wanted music waits for it to end. */
+  private sting: Playing | null = null;
   private scale = 1;
   private unlocked = false;
   private armed = false;
@@ -179,13 +181,13 @@ export class AudioManager {
     }
     this.session('playback');
     void ctx.resume().catch(() => {});
-    if (this.wanted && this.current?.id !== this.wanted) this.begin(this.wanted);
+    if (this.wanted && !this.sting && this.current?.id !== this.wanted) this.begin(this.wanted);
   }
 
   /** Play a track (a no-op if it is already playing). Remembered while muted or before the first gesture, and starts when sound is on. */
   playMusic(id: MusicId): void {
     this.wanted = id;
-    if (this.audible() && this.current?.id !== id) this.begin(id);
+    if (this.audible() && !this.sting && this.current?.id !== id) this.begin(id);
   }
 
   stopMusic(): void {
@@ -199,6 +201,29 @@ export class AudioManager {
     if (this.current && TRACKS[this.current.id].tempoScalable) this.current.seq.setScale(this.scale);
   }
 
+  /**
+   * Play a one-shot sting (win or lose) over silence: the current music fades out first, and the wanted music
+   * (the last `playMusic`) starts when the sting has finished. Nothing happens while muted or before the first gesture.
+   */
+  playSting(id: 'sting-win' | 'sting-lose'): void {
+    if (!this.audible() || !this.synth) return;
+    this.fadeOut();
+    this.releaseSting();
+    const ctx = this.synth.ctx;
+    const now = ctx.currentTime;
+    const bus = this.synth.bus(1);
+    const seq = new Sequencer(this.synth, TRACKS[id], bus, now + FADE * 0.5);
+    const playing: Playing = { id, seq, bus };
+    seq.onEnd = () => {
+      if (this.sting !== playing) return;
+      this.sting = null;
+      bus.disconnect();
+      this.sync();
+    };
+    this.sting = playing;
+    seq.start();
+  }
+
   playSfx(id: SfxId): void {
     if (!this.audible() || !this.synth || !this.sfxBus || !(id in SFX)) return;
     const when = this.synth.ctx.currentTime + 0.005;
@@ -206,7 +231,7 @@ export class AudioManager {
   }
 
   private begin(id: MusicId): void {
-    if (!this.ctx || !this.synth) return;
+    if (!this.ctx || !this.synth || this.sting) return;
     const old = this.current;
     if (old) this.release(old);
     const track = TRACKS[id];
@@ -224,7 +249,15 @@ export class AudioManager {
     seq.start();
   }
 
+  private releaseSting(): void {
+    const p = this.sting;
+    if (!p) return;
+    this.sting = null;
+    this.release(p);
+  }
+
   private fadeOut(): void {
+    this.releaseSting();
     if (!this.current) return;
     const p = this.current;
     this.current = null;
@@ -264,3 +297,4 @@ export const playSfx = (id: SfxId): void => audio.playSfx(id);
 export const setMuted = (m: boolean): void => audio.setMuted(m);
 export const isMuted = (): boolean => audio.isMuted();
 export const setPaceTempo = (pace: string): void => audio.setPaceTempo(pace);
+export const playSting = (id: 'sting-win' | 'sting-lose'): void => audio.playSting(id);

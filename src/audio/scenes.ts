@@ -7,6 +7,8 @@ export interface SceneInfo {
   exit?: string;
 }
 
+const WINS: ReadonlySet<string> = new Set(['ipo', 'acquisition', 'ramen-profitable', 'everyone-home']);
+
 const ENDING: Record<string, MusicId> = {
   ipo: 'ipo',
   'everyone-home': 'home',
@@ -15,6 +17,11 @@ const ENDING: Record<string, MusicId> = {
   zombie: 'gameover',
   shutdown: 'gameover',
 };
+
+/** The sting that opens an ending: a fanfare for every exit that counts as a win (money exits and the crew ending), a sigh for the rest. */
+export function stingForExit(exit: string | undefined): 'sting-win' | 'sting-lose' {
+  return exit && WINS.has(exit) ? 'sting-win' : 'sting-lose';
+}
 
 /** The music for the game loop's current phase. */
 export function musicForScene(s: SceneInfo): MusicId {

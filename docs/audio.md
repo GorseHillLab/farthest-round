@@ -17,7 +17,7 @@ Decided 12-15: open-source sea shanties. A small chip-style synthesizer, short s
 | `steady` | acquisition and ramen-profitable endings | Santiana | Traditional halyard shanty, mid 1800s. |
 | `home` | "Everyone comes home" | Shenandoah (major) | As above, in the major, warm and even. |
 | `gameover` | zombie and shutdown endings | original | A slow phrase written for this game. |
-| `sting-win`, `sting-lose` | (available; not yet hooked to a screen) | original | Short fanfare and short sigh written for this game. |
+| `sting-win`, `sting-lose` | the first moment of an ending: `sting-win` for ipo, acquisition, ramen-profitable and "Everyone comes home"; `sting-lose` for zombie and shutdown | original | Short fanfare and short sigh written for this game. |
 
 ## How it is built
 | File | What it does |
@@ -30,11 +30,13 @@ Decided 12-15: open-source sea shanties. A small chip-style synthesizer, short s
 | `arrange.ts` | Our arrangement engine: a melody, one chord per bar and a style (`waltz`, `shanty`, `sparse`, `hymn`) become lead, harmony, bass and drum channels. The bass lines, chord figures and drum patterns are ours. |
 | `music/*.ts` | One file per piece (melody, chords, style, tempo, origin line). |
 | `sfx.ts` | The eleven sound effects: menu move, menu choose, back, error, buy, sell, event sting, someone leaves, offer accepted, landmark arrival, pitch result. |
-| `scenes.ts` | Which music for which phase and ending (pure, tested). |
-| `manager.ts` | The one API the screens use: `unlockOnFirstGesture()`, `playMusic(id)`, `stopMusic()`, `playSfx(id)`, `setMuted`, `isMuted`, `setPaceTempo(pace)`. Where there is no browser every call does nothing. |
+| `scenes.ts` | Which music for which phase and ending, and which sting opens an ending (pure, tested). |
+| `manager.ts` | The one API the screens use: `unlockOnFirstGesture()`, `playMusic(id)`, `stopMusic()`, `playSfx(id)`, `setMuted`, `isMuted`, `setPaceTempo(pace)`, `playSting(id)`. Where there is no browser every call does nothing. |
 | `listen.ts` | The script of `listen.html` (development only). |
 
-Hooks in the screens are few: `canvas-ui.ts` (menu move, choose, back, error), `screens/common.ts` (`act`: buy, sell, error), `screens/game.ts` (music for the phase and the pace tempo), `title.ts` (title music), `stops.ts` (arrival), `events.ts` (event sting, someone leaves, offer accepted), `trail.ts` (pitch music and result).
+Hooks in the screens are few: `canvas-ui.ts` (menu move, choose, back, error), `screens/common.ts` (`act`: buy, sell, error), `screens/game.ts` (music for the phase, the pace tempo, and the ending sting), `title.ts` (title music), `stops.ts` (arrival), `events.ts` (event sting, someone leaves, offer accepted), `trail.ts` (pitch music and result; the rest-week tempo).
+
+**Ending sting.** When the voyage ends, `game.ts` calls `playSting`: the current music fades out, the sting plays once over silence, and the ending's own music (`ipo`, `steady`, `home`, `gameover`) fades in when the sting has finished. While sound is off (or before the first gesture) the sting is skipped and the ending music simply starts when sound is turned on. **Rest-week tempo.** Choosing rest calls `setPaceTempo('rest')` (scale 0.82) before the week is resolved; the game loop sets the pace tempo again as soon as the week and its reports are done. The `Timeline` bends only notes booked after the change, so the slowdown never jumps.
 
 ## Listening
 `npm run dev`, then open `http://localhost:5173/listen.html`: a button per track and per effect, a volume slider, a loop toggle, a tempo slider, and the track's name, tune, origin, tempo and length. The page is not part of the game build. `npm run audio:render` writes WAVs to `audio-previews/`.

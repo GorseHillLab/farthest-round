@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { AudioManager, PACE_SCALE, SOUND_KEY } from '../src/audio/manager';
 import { MUSIC_IDS, TRACKS } from '../src/audio/music';
 import { RENDER_RATE, detectPitch, renderEvents, renderTrack, stats, finish, toWav16 } from '../src/audio/render';
-import { musicForScene } from '../src/audio/scenes';
+import { musicForScene, stingForExit } from '../src/audio/scenes';
 import { LoopCursor, Timeline } from '../src/audio/sequencer';
 import { SFX_IDS, sfxEvents, sfxSeconds } from '../src/audio/sfx';
 import { envelopePoints } from '../src/audio/voices';
 import { loopBeats, midiToHz, parseNotes, secondsPerBeat, trackBeats, trackEvents, trackSeconds, validateTrack } from '../src/audio/track';
 import type { Track } from '../src/audio/track';
+import { isCrewEnding, isSuccess } from '../src/engine';
+import type { ExitKind } from '../src/engine';
 import { chordTones, flatten, transpose } from '../src/audio/arrange';
 
 describe('the note text', () => {
@@ -215,7 +217,55 @@ describe('which music goes where', () => {
     expect(musicForScene({ phase: 'ended', exit: 'shutdown' })).toBe('gameover');
     expect(musicForScene({ phase: 'ended', exit: 'acquisition' })).toBe('steady');
   });
+  it('opens every ending with the right sting', () => {
+    const exits: ExitKind[] = ['ipo', 'acquisition', 'ramen-profitable', 'everyone-home', 'zombie', 'shutdown'];
+    for (const e of exits) expect(stingForExit(e), e).toBe(isSuccess(e) || isCrewEnding(e) ? 'sting-win' : 'sting-lose');
+    expect(stingForExit('everyone-home')).toBe('sting-win');
+    expect(stingForExit('zombie')).toBe('sting-lose');
+    expect(stingForExit('shutdown')).toBe('sting-lose');
+    expect(stingForExit(undefined)).toBe('sting-lose');
+  });
 });
+
+/** A minimal stand-in for the browser's audio: every node accepts any call; `starts` counts started sources, `gains` the buses made. */
+function fakeBrowser() {
+  const starts: number[] = [];
+  const param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, cancelScheduledValues() {}, setTargetAtTime() {} });
+  const ctx = {
+    currentTime: 0,
+    sampleRate: 44100,
+    state: 'running',
+    destination: {},
+    gains: [] as unknown[],
+    resume: () => Promise.resolve(),
+    suspend: () => Promise.resolve(),
+    createBuffer: () => ({ getChannelData: () => new Float32Array(8) }),
+  } as Record<string, unknown> & { gains: unknown[] };
+  const node = (kind: string): unknown => {
+    const n: Record<string, unknown> = new Proxy(
+      {},
+      {
+        get(t: Record<string, unknown>, k: string) {
+          if (k in t) return t[k as string];
+          if (k === 'connect') return (x: unknown) => x;
+          if (k === 'start') return () => void starts.push(1);
+          if (k === 'then') return undefined;
+          if (['gain', 'frequency', 'detune', 'Q', 'delayTime', 'threshold', 'knee', 'ratio', 'attack', 'release', 'playbackRate'].includes(k)) return (t[k] = param());
+          return () => {};
+        },
+        set(t: Record<string, unknown>, k: string, v: unknown) {
+          t[k] = v;
+          return true;
+        },
+      },
+    );
+    if (kind === 'gain') ctx.gains.push(n);
+    return n;
+  };
+  for (const [m, k] of [['createGain', 'gain'], ['createOscillator', 'osc'], ['createBufferSource', 'src'], ['createBiquadFilter', 'f'], ['createDynamicsCompressor', 'c'], ['createPeriodicWave', 'w'], ['createWaveShaper', 'ws'], ['createDelay', 'd']]) ctx[m] = () => node(k);
+  const win = { AudioContext: function () { return ctx; }, document: { hidden: false, addEventListener() {} }, navigator: {}, addEventListener() {} } as unknown as Window & typeof globalThis;
+  return { win, ctx, starts };
+}
 
 describe('the manager', () => {
   const mem = () => {
@@ -261,6 +311,33 @@ describe('the manager', () => {
     a.playMusic('title');
     a.playSfx('buy');
     a.setPaceTempo('crunch');
+    a.setPaceTempo('rest');
+    a.playSting('sting-win');
+    a.playSting('sting-lose');
     a.stopMusic();
+  });
+  it('has a slower tempo for a rest week than for any pace', () => {
+    expect(PACE_SCALE.rest).toBeLessThan(PACE_SCALE.sustainable);
+  });
+  it('plays a sting over silence, then the wanted music, and respects mute', () => {
+    const { win, ctx, starts } = fakeBrowser();
+    const a = new AudioManager(mem(), win);
+    a.playSting('sting-win'); // muted: nothing
+    expect(starts.length).toBe(0);
+    a.setMuted(false);
+    a.playMusic('home');
+    const musicOnly = starts.length;
+    expect(musicOnly).toBeGreaterThan(0);
+    const before = ctx.gains.length;
+    a.playSting('sting-lose');
+    // the music was released (faded) and the sting began
+    expect(ctx.gains.length).toBeGreaterThan(before);
+    // while the sting sounds, a new wanted track does not start over it
+    const n = ctx.gains.length;
+    a.playMusic('ipo');
+    expect(ctx.gains.length).toBe(n);
+    a.setMuted(true);
+    a.playSting('sting-win');
+    expect(ctx.gains.length).toBe(n);
   });
 });
