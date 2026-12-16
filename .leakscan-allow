@@ -1,0 +1,2 @@
+# path-glob rule  # reason (names hits can never be allowed)
+src/ui/fonts/VT323-OFL.txt email  # the font licence keeps its author's published copyright line verbatim, as the licence requires
